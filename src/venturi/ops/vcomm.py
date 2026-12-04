@@ -70,6 +70,34 @@ def _bind(backend):
             C.c_void_p,
         ]
         native.venturi_vcomm_reduce_add.restype = C.c_int
+        native.venturi_vcomm_handoff_dma.argtypes = [
+            C.c_void_p,
+            C.c_int,
+            C.c_int,
+            C.c_int,
+            C.c_void_p,
+            C.c_void_p,
+            C.c_uint64,
+            C.c_int,
+            C.c_void_p,
+            C.c_void_p,
+        ]
+        native.venturi_vcomm_handoff_dma.restype = C.c_int
+        native.venturi_vcomm_reduce_add_dma.argtypes = [
+            C.c_void_p,
+            C.c_int,
+            C.c_int,
+            C.c_int,
+            C.c_void_p,
+            C.c_void_p,
+            C.c_void_p,
+            C.c_uint64,
+            C.c_int,
+            C.c_int,
+            C.c_void_p,
+            C.c_void_p,
+        ]
+        native.venturi_vcomm_reduce_add_dma.restype = C.c_int
     except AttributeError as e:
         raise RuntimeError("vcomm exports absent; rebuild the ops library") from e
     return native
@@ -198,6 +226,72 @@ class VcommArena:
                     stream,
                 )
             )
+
+    def handoff_dma(self, src_device, dst_device, slot, src, dst, *, chunks=4,
+                    src_stream=None, dst_stream=None):
+        """Copy a payload between devices through the DMA engines, chunk-pipelined.
+
+        Ordering is carried by cross-device events, so no tag, spin or fence is
+        involved and the caller only synchronises its own streams.
+        """
+        if src_device == dst_device:
+            raise ValueError("vcomm DMA handoff needs two distinct devices")
+        if type(chunks) is not int or not 1 <= chunks <= 8:
+            raise ValueError("vcomm DMA chunks must be 1..8")
+        self._check_slot(src_device, slot, src, "src", src.numel() * src.element_size())
+        self._check_slot(dst_device, slot, dst, "dst", dst.numel() * dst.element_size())
+        if src.shape != dst.shape or src.dtype != dst.dtype:
+            raise ValueError("vcomm DMA handoff needs matching payload shapes and dtypes")
+        self.backend._check(
+            self._native.venturi_vcomm_handoff_dma(
+                self.handle,
+                src_device,
+                dst_device,
+                slot,
+                src.data_ptr(),
+                dst.data_ptr(),
+                src.numel() * src.element_size(),
+                chunks,
+                self._streams[src_device] if src_stream is None else src_stream,
+                self._streams[dst_device] if dst_stream is None else dst_stream,
+            )
+        )
+
+    def reduce_add_dma(self, src_device, dst_device, slot, remote, local, out, *, chunks=4,
+                       src_stream=None, dst_stream=None):
+        """Two-rank FP32 partial reduce through the DMA engines, chunk-pipelined."""
+        if src_device == dst_device:
+            raise ValueError("vcomm DMA reduce needs two distinct devices")
+        if type(chunks) is not int or not 1 <= chunks <= 8:
+            raise ValueError("vcomm DMA chunks must be 1..8")
+        if remote.dtype != torch.float32 or local.dtype != torch.float32:
+            raise ValueError("vcomm DMA reduce requires FP32 partials")
+        if out.dtype not in (torch.float16, torch.float32):
+            raise ValueError("vcomm DMA reduce output must be FP16 or FP32")
+        if remote.shape != local.shape or local.shape != out.shape:
+            raise ValueError("vcomm DMA reduce shapes must match")
+        if not (remote.is_contiguous() and local.is_contiguous() and out.is_contiguous()):
+            raise ValueError("vcomm DMA reduce tensors must be contiguous")
+        if remote.numel() % 4:
+            raise ValueError("vcomm DMA reduce count must be a multiple of four")
+        self._check_slot(src_device, slot, remote, "remote", remote.numel() * 4)
+        self._check_slot(dst_device, slot, local, "local", local.numel() * 4)
+        self.backend._check(
+            self._native.venturi_vcomm_reduce_add_dma(
+                self.handle,
+                src_device,
+                dst_device,
+                slot,
+                remote.data_ptr(),
+                local.data_ptr(),
+                out.data_ptr(),
+                remote.numel(),
+                0 if out.dtype == torch.float16 else 2,
+                chunks,
+                self._streams[src_device] if src_stream is None else src_stream,
+                self._streams[dst_device] if dst_stream is None else dst_stream,
+            )
+        )
 
     def close(self):
         if self.handle:

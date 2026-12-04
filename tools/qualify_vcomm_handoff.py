@@ -62,8 +62,10 @@ def main():
     p.add_argument("--library", required=True)
     p.add_argument("--output-directory", required=True)
     p.add_argument("--devices", default="0,1")
-    p.add_argument("--slot-bytes", type=int, default=1024 * 1024)
+    p.add_argument("--slot-bytes", type=int, default=4 * 1024 * 1024)
     p.add_argument("--sizes-kb", default="16,64,256,1024")
+    p.add_argument("--dma-sizes-kb", default="256,1024,4096")
+    p.add_argument("--dma-chunks", default="1,2,4,8")
     p.add_argument("--iterations", type=int, default=100)
     p.add_argument("--timeout-cycles", type=int, default=20_000_000)
     a = p.parse_args()
@@ -76,7 +78,7 @@ def main():
 
     backend = create_backend("cuda", library=a.library)
     arena = create_vcomm_arena(
-        backend, devices, slots=2, slot_bytes=a.slot_bytes
+        backend, devices, slots=4, slot_bytes=a.slot_bytes
     )
     primary = torch.device("cuda", devices[0])
     peer = torch.device("cuda", devices[1])
@@ -89,6 +91,7 @@ def main():
         "bit_exact": {},
         "timeout": {},
         "latency": [],
+        "dma": {"bit_exact": {}, "latency": []},
     }
 
     # --- bit-exactness: two-rank FP32 partial reduce -------------------------
@@ -210,6 +213,54 @@ def main():
                 "status": arena.status(0),
             }
         )
+
+    # --- DMA path: bit-exactness --------------------------------------------
+    dma_sizes = [int(x) for x in a.dma_sizes_kb.split(",")]
+    dma_chunks = [int(x) for x in a.dma_chunks.split(",")]
+    n = max(dma_sizes) * 1024 // 4
+    local = torch.randn(n, dtype=torch.float32, device=primary)
+    remote = torch.randn(n, dtype=torch.float32, device=peer)
+    expected = (local + remote.cpu().to(primary)).to(torch.float16)
+    out = torch.empty(n, dtype=torch.float16, device=primary)
+    arena.reduce_add_dma(1, 0, 2, remote, local, out, chunks=4)
+    torch.cuda.synchronize(peer)
+    torch.cuda.synchronize(primary)
+    report["dma"]["bit_exact"]["reduce_add"] = bitwise_equal(out, expected)
+
+    payload = torch.randn(n, dtype=torch.float16, device=peer)
+    received = torch.empty(n, dtype=torch.float16, device=primary)
+    arena.handoff_dma(1, 0, 3, payload, received, chunks=4)
+    torch.cuda.synchronize(peer)
+    torch.cuda.synchronize(primary)
+    report["dma"]["bit_exact"]["handoff"] = bitwise_equal(
+        received, payload.cpu().to(primary)
+    )
+
+    # --- DMA path: latency across chunk counts ------------------------------
+    for kb in dma_sizes:
+        n = kb * 1024 // 4
+        local = torch.randn(n, dtype=torch.float32, device=primary)
+        remote = torch.randn(n, dtype=torch.float32, device=peer)
+        out = torch.empty(n, dtype=torch.float16, device=primary)
+        for chunks in dma_chunks:
+            for _ in range(5):
+                arena.reduce_add_dma(1, 0, 2, remote, local, out, chunks=chunks)
+            torch.cuda.synchronize(peer)
+            torch.cuda.synchronize(primary)
+            start = perf_counter()
+            for _ in range(a.iterations):
+                arena.reduce_add_dma(1, 0, 2, remote, local, out, chunks=chunks)
+            torch.cuda.synchronize(peer)
+            torch.cuda.synchronize(primary)
+            us = (perf_counter() - start) / a.iterations * 1e6
+            report["dma"]["latency"].append(
+                {
+                    "payload_kb": kb,
+                    "chunks": chunks,
+                    "reduce_add_dma_us": round(us, 2),
+                    "gb_per_s": round(kb / 1024 / (us / 1e6), 2) if us else None,
+                }
+            )
 
     arena.close()
     (out_dir / "summary.json").write_text(json.dumps(report, indent=2) + "\n")

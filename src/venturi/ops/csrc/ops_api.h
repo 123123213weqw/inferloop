@@ -117,4 +117,13 @@ VENTURI_EXPORT int venturi_vcomm_reduce_add(void* handle, int device, int slot, 
                                             void* out, std::uint64_t count, int dtype,
                                             unsigned int tag, unsigned long long budget,
                                             void* raw_stream);
+VENTURI_EXPORT int venturi_vcomm_handoff_dma(void* handle, int src_device, int dst_device,
+                                             int slot, const void* src, void* dst,
+                                             std::uint64_t bytes, int chunks, void* src_stream,
+                                             void* dst_stream);
+VENTURI_EXPORT int venturi_vcomm_reduce_add_dma(void* handle, int src_device, int dst_device,
+                                                int slot, const float* src_partial,
+                                                const float* dst_local, void* out,
+                                                std::uint64_t count, int dtype, int chunks,
+                                                void* src_stream, void* dst_stream);
 }
