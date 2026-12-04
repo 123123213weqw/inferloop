@@ -23,6 +23,28 @@ def _positive(value, name):
     return value
 
 
+# The conditional wrapper and its text sub-configuration for this family.
+# Qwen3.8-Flash-Next ships as qwen4_exp; Qwen4-35B-A3B ships as qwen4_moe. The
+# text schema, tensor names and geometries are identical, so one predicate
+# admits both instead of restating the pair in every module.
+FAMILY_MODEL_TYPES = {"qwen4_exp": "qwen4_exp_text", "qwen4_moe": "qwen4_moe_text"}
+
+
+def family_text_config(raw):
+    """The admitted text configuration of a family checkpoint."""
+    kind = raw.get("model_type") if isinstance(raw, dict) else None
+    text_kind = FAMILY_MODEL_TYPES.get(kind)
+    if text_kind is None:
+        raise ValueError(
+            "Expected a qwen4_exp or qwen4_moe family configuration, "
+            "not dense Qwen3.8"
+        )
+    text = raw.get("text_config")
+    if not isinstance(text, dict) or text.get("model_type") != text_kind:
+        raise ValueError(f"Explicit {text_kind} configuration required")
+    return text
+
+
 @lru_cache(maxsize=32)
 def _head_vocabularies(base, count):
     _positive(base, "ngram_vocab_size_base")
@@ -62,11 +84,7 @@ class FlashNextConfig:
 
     @classmethod
     def from_dict(cls, raw):
-        if not isinstance(raw, dict) or raw.get("model_type") != "qwen4_exp":
-            raise ValueError("Expected Qwen3.8-Flash-Next qwen4_exp, not dense Qwen3.8")
-        c = raw.get("text_config")
-        if not isinstance(c, dict) or c.get("model_type") != "qwen4_exp_text":
-            raise ValueError("Explicit qwen4_exp_text configuration required")
+        c = family_text_config(raw)
         keys = (
             "hidden_size", "num_hidden_layers", "vocab_size", "hc_count", "hc_lowrank",
             "num_experts", "num_experts_per_tok", "moe_intermediate_size", "ngram_size",
