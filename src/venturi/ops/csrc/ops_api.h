@@ -100,4 +100,21 @@ VENTURI_EXPORT int venturi_swiglu_q8_quantize(const void* gate,const void* up,vo
     std::uint64_t available,int tokens,int k,int threads,void* intermediate_debug,void* raw_stream);
 VENTURI_EXPORT int venturi_swiglu_run(const void* a, const void* b, void* out,
                                   std::int64_t count, int dtype, void* stream);
+// Additive cross-device handoff subsystem (vcomm ABI 1); ops ABI stays 18.
+VENTURI_EXPORT int venturi_vcomm_abi();
+VENTURI_EXPORT void* venturi_vcomm_create(int count, const int* devices, int slots,
+                                          std::uint64_t slot_bytes);
+VENTURI_EXPORT int venturi_vcomm_destroy(void* handle);
+VENTURI_EXPORT int venturi_vcomm_reset(void* handle);
+VENTURI_EXPORT int venturi_vcomm_status(void* handle, int slot, unsigned int* out);
+VENTURI_EXPORT int venturi_vcomm_publish(void* handle, int device, int slot, const void* src,
+                                         std::uint64_t bytes, unsigned int tag,
+                                         unsigned long long budget, void* raw_stream);
+VENTURI_EXPORT int venturi_vcomm_consume(void* handle, int device, int slot, void* dst,
+                                         std::uint64_t bytes, unsigned int tag,
+                                         unsigned long long budget, void* raw_stream);
+VENTURI_EXPORT int venturi_vcomm_reduce_add(void* handle, int device, int slot, const float* local,
+                                            void* out, std::uint64_t count, int dtype,
+                                            unsigned int tag, unsigned long long budget,
+                                            void* raw_stream);
 }

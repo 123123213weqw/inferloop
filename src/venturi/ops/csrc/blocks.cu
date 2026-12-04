@@ -1038,6 +1038,7 @@ extern "C" int venturi_qwen_gate_run(const void* x, const void* qg, void* out,
 // Native host orchestration shares only the owned operator C API above.
 #include "q8_dp4a.cuh"
 #include "q8_column_tp.cuh"
+#include "vcomm.cuh"
 #include "q8_shared.cuh"
 #include "q8_fused.cuh"
 #include "q5_dp4a.cuh"

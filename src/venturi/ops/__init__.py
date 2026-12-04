@@ -46,6 +46,8 @@ _EXPORTS = {
     "ResidentQ4Weight": ".ada",
     "PreparedRoPE": ".attention",
     "PreparedCausalAttention": ".attention",
+    "VcommArena": ".vcomm",
+    "create_vcomm_arena": ".vcomm",
 }
 __all__ = list(_EXPORTS)
 
