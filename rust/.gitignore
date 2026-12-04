@@ -1,0 +1,7 @@
+target/
+dist/
+build/
+build-native/
+verification/out/
+__pycache__/
+*.py[cod]

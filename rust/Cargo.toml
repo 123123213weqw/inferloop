@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["venturi-sys", "venturi"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+
+[profile.release]
+debug = 1

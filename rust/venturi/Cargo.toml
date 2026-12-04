@@ -1,0 +1,25 @@
+[package]
+name = "venturi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "venturi"
+path = "src/main.rs"
+
+[dependencies]
+venturi-sys = { path = "../venturi-sys" }
+clap = { version = "4", features = ["derive"] }
+libloading = "0.8"
+serde = "1"
+serde_json = "1"
+sha2 = "0.10"
+tokenizers = { version = "0.23", default-features = false, features = [
+    "onig",
+    "esaxx_fast",
+], optional = true }
+
+[features]
+default = ["tokenizer"]
+tokenizer = ["dep:tokenizers"]
