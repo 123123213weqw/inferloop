@@ -1,30 +1,43 @@
-# Venturi
+# Inferloop
 
 **A specialized inference engine that owns its weight storage, its CUDA kernels and
 its generation loop.**
 
-[![Tests](https://github.com/123123213weqw/Venturi/actions/workflows/tests.yml/badge.svg)](https://github.com/123123213weqw/Venturi/actions/workflows/tests.yml)
+[![Tests](https://github.com/123123213weqw/inferloop/actions/workflows/tests.yml/badge.svg)](https://github.com/123123213weqw/inferloop/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](#requirements)
 [![PyTorch](https://img.shields.io/badge/pytorch-2.5%2B-ee4c2c.svg)](#requirements)
 [![CUDA](https://img.shields.io/badge/cuda-12.9-76b900.svg)](#requirements)
 [![Status](https://img.shields.io/badge/status-research%20preview-orange.svg)](#project-status)
 
-> **Research preview.** Venturi is not production software and does not yet beat a
+> **Research preview.** Inferloop is not production software and does not yet beat a
 > mature engine on any end-to-end workload. It is deliberately narrow: two complete
 > text-generation adapters (dense GPT-NeoX and classic Llama), native kernels
 > qualified operator by operator, and one much larger target — a fully owned Qwen
 > Q8 runtime — that is still unfinished. Every gap is listed in
 > [Project status](#project-status) instead of being left for you to discover.
 
-Venturi does not select, embed or fall back to an external whole-model engine.
+Inferloop does not select, embed or fall back to an external whole-model engine.
 Unsupported architectures, checkpoint layouts, dtypes and hardware profiles fail
 closed. What it does share with other projects is stated precisely in
 [Acknowledgements](#acknowledgements).
 
+## Naming
+
+**Inferloop** is the project. **`venturi`** is the runtime it owns: the Python
+package, the `venturi` CLI, the `venturi_` C export prefix, the `vr` namespace and
+the two native libraries (`libventuri_ops.so`, `libventuri_qwen.so`). Those names
+are deliberately unchanged — they are bound to qualified ABI numbers, frozen
+benchmark evidence and the Rust `venturi-sys` crate.
+
+The direction is an **agentic compile layer** that keeps rewriting this repository
+against measured evidence. It is not built yet; nothing in the numbers below
+depends on it. See [`NAMING.md`](NAMING.md) for the layer rules.
+
 ## Contents
 
 - [Project status](#project-status)
-- [What Venturi is / is not](#what-venturi-is--is-not)
+- [Naming](#naming)
+- [What Inferloop is / is not](#what-inferloop-is--is-not)
 - [Supported models](#supported-models)
 - [Requirements](#requirements)
 - [Install](#install)
@@ -59,7 +72,7 @@ closed. What it does share with other projects is stated precisely in
 Start with [Quickstart](#quickstart) if you want to run something now, and with
 [`docs/architecture.md`](docs/architecture.md) if you want to know where code belongs.
 
-## What Venturi is / is not
+## What Inferloop is / is not
 
 **What it is**
 
@@ -110,8 +123,8 @@ never performed by the library; you supply checkpoint paths.
 ## Install
 
 ```bash
-git clone https://github.com/123123213weqw/Venturi.git
-cd Venturi
+git clone https://github.com/123123213weqw/inferloop.git
+cd inferloop
 python -m pip install -e '.[test]'
 ```
 

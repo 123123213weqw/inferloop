@@ -1,6 +1,17 @@
-# Venturi 命名规范
+# Inferloop 命名规范
 
 本规范基于仓库实际演进中形成的约定整理,约束新增代码的命名选择。
+
+## 三层命名
+
+| 层 | 名字 | 覆盖范围 |
+|---|---|---|
+| 产品 / 仓库 | **Inferloop** | 仓库名、README 与对外叙述 |
+| 进化层(规划中) | **fixpoint** | agentic compile 层:改代码 → 编译 → 验证 → 收敛 |
+| 运行时 | **venturi** | Python 包、`venturi` CLI、`venturi_` C 导出前缀、`vr` 命名空间、`libventuri_*.so`、`rust/venturi-sys` |
+
+运行时一名**保持不变**:它绑定已合格的 ABI 号、冻结的 benchmark 证据和 Rust crate 名。
+新增的进化层不得复用 `venturi_` 前缀,以免和运行时 C ABI 混淆。
 
 ## 核心原则
 

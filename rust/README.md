@@ -1,6 +1,6 @@
 # Rust host
 
-Venturi's host side in Rust. It admits a checkpoint, plans the residency
+Inferloop's host side in Rust. It admits a checkpoint, plans the residency
 budget, prepares the small constants and assembles the explicit native
 descriptors. The owned CUDA/C++ runtime keeps owning weight planes, buffers,
 state and the generation loop. The Python host remains the reference: every

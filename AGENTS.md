@@ -1,4 +1,4 @@
-# Venturi inference performance work
+# Inferloop inference performance work
 
 For each inference-performance optimization, run the relevant correctness checks
 and an unprofiled baseline/change comparison on the target GPU. Keep checkpoint,
