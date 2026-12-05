@@ -20,7 +20,7 @@ from benchmark_flash_next_full import checked_payloads,process_memory
 from benchmark_flash_next_q4_full import PROMPT,write
 from flash_next_hybrid_metrics import difference,state_to_cpu,compare_state
 from venturi.container.checkpoint import inspect_checkpoint
-from venturi.models.flash_next.flash_next_generation import generate_flash_next_text
+from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer, generate_flash_next_text
 from venturi.engine.generation import LocalTokenizer
 from venturi.models.flash_next.flash_next_expert_policy import bind_fp8_expert_policy
 from venturi.models.flash_next.flash_next_fp8 import BlockFP8ExpertStore
@@ -52,7 +52,7 @@ def main():
     loaded=load_weight_decoded_fp8_text(cp,max_core_bytes=12*2**30,max_expert_bytes=64*2**20,max_sequence=256,
         attention_backend='sdpa',execution_device='cuda:0',execution_dtype=torch.float16,max_execution_core_bytes=12*2**30)
     core=loaded.core;torch.cuda.synchronize();g=MoEGeometry.from_dict(dict(cp.config))
-    tokenizer=LocalTokenizer(Path(a.checkpoint)/'tokenizer.json',vocab_size=cp.config['text_config']['vocab_size'])
+    tokenizer=LocalTokenizer(checkpoint_tokenizer(cp.directory),vocab_size=cp.config['text_config']['vocab_size'])
     native=NativeQ4(a.q4_library)
     archives=[LazyQ4ExpertArchive(BlockFP8ExpertStore(cp,g,f'model.language_model.layers.{i}.mlp.experts',decode_strategy='vectorized'),
         Path(a.archive_root)/f'layer-{i:02d}',source_identity=dict(revision=manifest['hf_revision'],

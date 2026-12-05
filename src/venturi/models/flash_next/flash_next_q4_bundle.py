@@ -16,6 +16,7 @@ from types import SimpleNamespace
 
 from venturi.models.flash_next.flash_next_moe import MoEGeometry
 from venturi.models.flash_next.flash_next_fp8 import BlockFP8ExpertStore
+from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer
 from venturi.models.flash_next.flash_next_q4 import CODEC, LazyQ4ExpertArchive
 
 FORMAT = 'venturi-flash-next-text-q4-v1'
@@ -157,8 +158,9 @@ def export_q4_text(checkpoint, destination, *, source_identity, reuse_archive=No
     atomic_json(root/'model.safetensors.index.json',dict(metadata=dict(total_size=sum(s.nbytes for specs in grouped.values() for s in specs)),weight_map=weight_map))
     assets=[]
     for name in ('tokenizer.json','tokenizer_config.json','generation_config.json','LICENSE','README.md','chat_template.jinja','merges.txt','vocab.json'):
-        p=checkpoint.directory/name
-        if p.is_file():shutil.copyfile(p,root/name);assets.append(name)
+        # One canonical root tokenizer.json whichever layout the source ships.
+        p=checkpoint_tokenizer(checkpoint.directory,required=False) if name=='tokenizer.json' else checkpoint.directory/name
+        if p is not None and p.is_file():shutil.copyfile(p,root/name);assets.append(name)
     def layer_export(i):
         path = root/f'experts/layer-{i:02d}'
         source = BlockFP8ExpertStore(checkpoint,g,f'model.language_model.layers.{i}.mlp.experts',decode_strategy='vectorized')

@@ -19,7 +19,7 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from flash_next_full_oracle import make_full_oracle, run_oracle_step, assert_full_state
 from venturi.container.checkpoint import inspect_checkpoint
-from venturi.models.flash_next.flash_next_generation import generate_flash_next_text, resolve_flash_next_eos
+from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer, generate_flash_next_text, resolve_flash_next_eos
 from venturi.engine.generation import LocalTokenizer
 from venturi.models.flash_next.flash_next_expert_policy import bind_fp8_expert_policy
 from venturi.models.flash_next.flash_next_loader import load_weight_decoded_fp8_text
@@ -90,7 +90,7 @@ def main():
     torch.cuda.set_per_process_memory_fraction(.85,device)
     proof,manifest=checked_payloads(directory)
     checkpoint=inspect_checkpoint(directory)
-    tokenizer=LocalTokenizer(directory/'tokenizer.json',vocab_size=checkpoint.config['text_config']['vocab_size'])
+    tokenizer=LocalTokenizer(checkpoint_tokenizer(directory),vocab_size=checkpoint.config['text_config']['vocab_size'])
     eos,eos_source=resolve_flash_next_eos(checkpoint)
     started=time.perf_counter()
     loaded=load_weight_decoded_fp8_text(checkpoint,max_core_bytes=12*2**30,max_expert_bytes=64*2**20,

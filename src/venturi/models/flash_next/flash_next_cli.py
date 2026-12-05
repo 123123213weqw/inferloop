@@ -75,7 +75,7 @@ def main(argv=None):
 def _generate(a):
     import torch
 
-    from venturi.models.flash_next.flash_next_generation import generate_flash_next_text, resolve_flash_next_eos
+    from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer, generate_flash_next_text, resolve_flash_next_eos
     from venturi.text import LocalTokenizer
     from venturi.models.flash_next.flash_next_expert_cache import CachedExpertStore
     from venturi.models.flash_next.flash_next_expert_policy import bind_fp8_expert_policy
@@ -113,7 +113,7 @@ def _generate(a):
         return dict(plan_only=True, loaded=False, plan=plan)
     if a.prompt is None:
         raise ValueError('--prompt is required unless --plan-only is selected')
-    tokenizer = LocalTokenizer(a.tokenizer or cp.directory/'tokenizer.json', vocab_size=config.vocab_size)
+    tokenizer = LocalTokenizer(a.tokenizer or checkpoint_tokenizer(cp.directory), vocab_size=config.vocab_size)
     prompt_ids = tokenizer.encode(a.prompt)
     if not prompt_ids or len(prompt_ids)+a.max_new_tokens > a.max_sequence:
         raise ValueError('Nonempty tokenized prompt plus output must fit --max-sequence')
