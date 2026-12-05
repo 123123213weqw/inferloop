@@ -14,7 +14,7 @@ from safetensors.torch import save_file,load_file
 from benchmark_flash_next_full import checked_payloads,process_memory
 from flash_next_hybrid_metrics import difference,state_to_cpu,compare_state
 from venturi.container.checkpoint import inspect_checkpoint
-from venturi.models.flash_next.flash_next_generation import generate_flash_next_text, generate_flash_next_tokens, resolve_flash_next_eos
+from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer, generate_flash_next_text, generate_flash_next_tokens, resolve_flash_next_eos
 from venturi.engine.generation import LocalTokenizer
 from venturi.models.flash_next.flash_next_loader import load_weight_decoded_fp8_text, load_weight_decoded_q4_text
 from venturi.models.flash_next.flash_next_expert_policy import bind_fp8_expert_policy
@@ -75,7 +75,7 @@ def main():
   if a.dispatch=='graph':workspace=RoutedQ4Graph(native,core.layers[0].mlp.geometry,device=device)
   for layer in core.layers:
    d=(PackedQ4Dispatch(layer.mlp.expert_store,native,device=device,max_resident_bytes=256*2**20) if a.dispatch=='canonical' else CoalescedQ4Dispatch(layer.mlp.expert_store,native,device=device,max_resident_bytes=256*2**20,workspace=workspace));dispatches.append(d);layer.mlp.expert_dispatch=d.decoded_reference
- token=LocalTokenizer(cp.directory/'tokenizer.json',vocab_size=cp.config['text_config']['vocab_size']);eos,eos_source=resolve_flash_next_eos(cp)
+ token=LocalTokenizer(checkpoint_tokenizer(cp.directory),vocab_size=cp.config['text_config']['vocab_size']);eos,eos_source=resolve_flash_next_eos(cp)
  torch.cuda.synchronize();report.update(model_load_seconds=time.perf_counter()-start,model_load_cpu_seconds=time.process_time()-ct,model_ready_epoch=time.time(),loading_plan=dict(loaded.report),tokenizer_sha256=token.sha256,eos=eos,eos_source=eos_source)
  def stats():return [d.stats for d in dispatches] if dispatches else [layer.mlp.expert_store.stats for layer in core.layers]
  def run(text,n,*,thinking,stop):

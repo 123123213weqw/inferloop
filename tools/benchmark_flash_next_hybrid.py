@@ -12,7 +12,7 @@ from benchmark_flash_next_full import checked_payloads,process_memory
 from flash_next_hybrid_metrics import GATES,difference,state_to_cpu,compare_state
 from venturi.container.checkpoint import inspect_checkpoint
 from venturi.engine.generation import LocalTokenizer
-from venturi.models.flash_next.flash_next_generation import generate_flash_next_text
+from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer, generate_flash_next_text
 from venturi.models.flash_next.flash_next_loader import load_weight_decoded_fp8_text
 from venturi.models.flash_next.flash_next_expert_policy import bind_fp8_expert_policy
 from venturi.models.flash_next.flash_next_hybrid_moe import bind_fixed_expert_policy, RouteCounter
@@ -45,7 +45,7 @@ def main():
  torch.set_num_threads(1);device=torch.device('cuda:0');props=torch.cuda.get_device_properties(device)
  assert (props.major,props.minor)==(7,0);torch.cuda.set_per_process_memory_fraction(.85)
  proof,manifest=checked_payloads(directory);cp=inspect_checkpoint(directory);n=len(cp.config['text_config']['layer_types']);assert n==48
- token=LocalTokenizer(directory/'tokenizer.json',vocab_size=cp.config['text_config']['vocab_size'])
+ token=LocalTokenizer(checkpoint_tokenizer(directory),vocab_size=cp.config['text_config']['vocab_size'])
  start=time.perf_counter();loaded=load_weight_decoded_fp8_text(cp,max_core_bytes=12*2**30,max_expert_bytes=64*2**20,max_sequence=256,attention_backend='sdpa',execution_device='cuda:0',execution_dtype=torch.float16,max_execution_core_bytes=12*2**30);torch.cuda.synchronize()
  core=loaded.core;report=dict(scope=__doc__,stage=a.stage,manifest_sha256=proof['manifest_sha256'],revision=manifest['hf_revision'],dtype='FP16 execution, FP8 decoded weights; CPU compute mode explicit',cpu_compute_mode=a.cpu_compute,gates=GATES,prompt=PROMPT,prompt_ids=token.encode(PROMPT),prefill_chunk=16,context_reservation=256,concurrency=1,output_tokens=32,decode_transitions=31,workers=a.workers,intraop_threads=1,cpu_cache_mib_per_layer=a.cpu_cache_mib_per_layer,cpu_cache_total_budget=a.cpu_cache_mib_per_layer*2**20*n,loading_seconds=time.perf_counter()-start,records=[],native_full_model=False,throughput_scored=False)
  binding=None;hot=None

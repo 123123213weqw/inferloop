@@ -181,3 +181,16 @@ def test_invalid_eos_metadata_is_not_silently_applied(tmp_path, value):
     (tmp_path/'generation_config.json').write_text(json.dumps(dict(eos_token_id=value)))
     with pytest.raises(ValueError):
         resolve_flash_next_eos(cp)
+
+
+def test_checkpoint_tokenizer_falls_back_to_the_compat_copy(tmp_path):
+    from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer
+    with pytest.raises(ValueError, match='tokenizer.json required'):
+        checkpoint_tokenizer(tmp_path)
+    assert checkpoint_tokenizer(tmp_path, required=False) is None
+    compat = tmp_path/'tokenizer-compat'/'tokenizer.json'
+    compat.parent.mkdir()
+    compat.write_bytes(b'compat')
+    assert checkpoint_tokenizer(tmp_path) == compat
+    (tmp_path/'tokenizer.json').write_bytes(b'root')
+    assert checkpoint_tokenizer(tmp_path) == tmp_path/'tokenizer.json'

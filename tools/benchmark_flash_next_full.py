@@ -19,7 +19,7 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from flash_next_full_oracle import make_full_oracle, run_oracle_step, assert_full_state
 from venturi.container.checkpoint import inspect_checkpoint
-from venturi.models.flash_next.flash_next_generation import generate_flash_next_text, resolve_flash_next_eos
+from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer, generate_flash_next_text, resolve_flash_next_eos
 from venturi.engine.generation import LocalTokenizer
 from venturi.models.flash_next.flash_next_expert_policy import bind_fp8_expert_policy
 from venturi.models.flash_next.flash_next_loader import load_weight_decoded_fp8_text
@@ -49,6 +49,15 @@ def cache_stats(core):
             if hasattr(layer.mlp.expert_store, 'stats')]
 
 
+# Official FP8 checkpoints a campaign may cite, each pinned to one immutable HF
+# revision. The two share the Flash-Next text schema; the pin stays per repository
+# so a bundle never cites one source while reading the other.
+PINNED_OFFICIAL_FP8 = {
+    'Qwen/Qwen3.8-Flash-Next-FP8': '236dfdf285828023ca3bcd3f37366c58a3469b13',
+    'Qwen/Qwen4-35B-A3B-FP8': '4d35041fcd017a5608bd83bb65388757919d029c',
+}
+
+
 def checked_payloads(directory):
     marker = directory/'.venturi-complete.json'
     proof = json.loads(marker.read_text())
@@ -56,8 +65,8 @@ def checked_payloads(directory):
     if not proof['complete'] or hashlib.sha256(raw).hexdigest() != proof['manifest_sha256']:
         raise ValueError('Complete authenticated checkpoint proof required')
     manifest = json.loads(raw)
-    if manifest['hf_revision'] != '236dfdf285828023ca3bcd3f37366c58a3469b13':
-        raise ValueError('Only pinned ORIGINAL official FP8 checkpoint for this campaign')
+    if PINNED_OFFICIAL_FP8.get(manifest.get('repo')) != manifest.get('hf_revision'):
+        raise ValueError('Only a pinned ORIGINAL official FP8 checkpoint for this campaign')
     mapping = {v['filename']:v for v in proof['files']}
     for item in manifest['files']:
         path = directory/item['filename']
@@ -90,7 +99,7 @@ def main():
     torch.cuda.set_per_process_memory_fraction(.85,device)
     proof,manifest=checked_payloads(directory)
     checkpoint=inspect_checkpoint(directory)
-    tokenizer=LocalTokenizer(directory/'tokenizer.json',vocab_size=checkpoint.config['text_config']['vocab_size'])
+    tokenizer=LocalTokenizer(checkpoint_tokenizer(directory),vocab_size=checkpoint.config['text_config']['vocab_size'])
     eos,eos_source=resolve_flash_next_eos(checkpoint)
     started=time.perf_counter()
     loaded=load_weight_decoded_fp8_text(checkpoint,max_core_bytes=12*2**30,max_expert_bytes=64*2**20,

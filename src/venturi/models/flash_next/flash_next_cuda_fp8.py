@@ -5,7 +5,7 @@ from contextlib import ExitStack
 from safetensors import safe_open
 import torch
 
-from venturi.models.flash_next.flash_next_fp8 import BlockFP8ExpertStore, FLOATING
+from venturi.models.flash_next.flash_next_fp8 import BlockFP8ExpertStore, FLOATING, bf16_block_scale
 from venturi.ops.flash_next_fp8 import NativeBlockFP8Decoder
 
 
@@ -33,6 +33,9 @@ class CUDABlockFP8ExpertStore(BlockFP8ExpertStore):
                     if tuple(view.get_shape()) != spec.shape or view.get_dtype() != spec.dtype:
                         raise ValueError('CUDA FP8 expert backing metadata changed')
                     value = reader.get_tensor(spec.name)
+                    if spec is not pair[0]:
+                        # The native decoder takes raw BF16 scales; narrowing is exact or rejected.
+                        value = bf16_block_scale(spec, value)
                     raw.append(value.view(torch.uint8 if spec.dtype == 'F8_E4M3' else torch.int16).to(device=device))
                 pairs.append(tuple(raw))
         outputs = self.decoder.decode_many(pairs, dtype=dtype)

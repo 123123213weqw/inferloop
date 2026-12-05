@@ -15,6 +15,22 @@ from venturi.models.flash_next.flash_next_moe import MoEGeometry
 
 
 FLOATING = (torch.float32, torch.float16, torch.bfloat16)
+BLOCK_SCALE_DTYPES = ('BF16', 'F32')
+
+
+def bf16_block_scale(spec, value):
+    """One stored block scale as the decoders' BF16 tensor.
+
+    Qwen3.8-Flash-Next ships BF16 scales; Qwen4-35B-A3B ships the same BF16-valued
+    numbers as F32. An F32 scale is admitted only when the cast is exact, so both
+    CPU and native decoders see the original multiplier with no rounding.
+    """
+    if spec.dtype == 'BF16':
+        return value
+    narrowed = value.to(torch.bfloat16)
+    if not torch.equal(narrowed.float(), value):
+        raise ValueError('F32 block scales must be exactly BF16-representable: '+spec.name)
+    return narrowed
 
 
 def decode_block_fp8(codes, scales, *, dtype, max_output_bytes=64*2**20,
@@ -103,8 +119,8 @@ class BlockFP8ExpertStore:
                 base = f'{prefix}.{e}.{projection}'
                 weight, scale = checkpoint.tensors.get(base+'.weight'), checkpoint.tensors.get(base+'.weight_scale_inv')
                 if weight is None or weight.shape != shape or weight.dtype != 'F8_E4M3' or scale is None or (
-                        scale.shape != tuple((v+127)//128 for v in shape) or scale.dtype != 'BF16'):
-                    raise ValueError('Original per-expert E4M3FN/BF16 block tensors required: '+base)
+                        scale.shape != tuple((v+127)//128 for v in shape) or scale.dtype not in BLOCK_SCALE_DTYPES):
+                    raise ValueError('Original per-expert E4M3FN block tensors with BF16-valued scales required: '+base)
                 parts.append((weight, scale))
             if sum(s.nbytes for pair in parts for s in pair) > max_serialized_expert_bytes:
                 raise ValueError('Serialized selected expert exceeds explicit byte budget')
@@ -126,7 +142,8 @@ class BlockFP8ExpertStore:
                     view = reader.get_slice(spec.name)
                     if tuple(view.get_shape()) != spec.shape or view.get_dtype() != spec.dtype:
                         raise ValueError('FP8 expert backing metadata changed')
-                    tensors.append(reader.get_tensor(spec.name))
+                    value = reader.get_tensor(spec.name)
+                    tensors.append(value if spec is pair[0] else bf16_block_scale(spec, value))
                 output.append(decode_block_fp8(*tensors, dtype=dtype, max_output_bytes=self.max_decoded_expert_bytes,
                     strategy=self.decode_strategy, max_work_bytes=self.max_decode_work_bytes))
         # Existing routed_experts expects gate then up concatenated; official

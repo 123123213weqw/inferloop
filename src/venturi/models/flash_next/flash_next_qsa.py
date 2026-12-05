@@ -13,7 +13,7 @@ import torch
 from torch import nn
 
 from venturi.dtypes import torch_dtype
-from venturi.models.flash_next.flash_next import _positive
+from venturi.models.flash_next.flash_next import _positive, family_text_config
 from venturi.models.flash_next.flash_next_residual import GroupedZeroCenteredRMSNorm
 
 
@@ -36,11 +36,7 @@ class QSAIndexerGeometry:
 
     @classmethod
     def from_dict(cls, raw):
-        if not isinstance(raw, dict) or raw.get("model_type") != "qwen4_exp":
-            raise ValueError("Explicit qwen4_exp configuration required")
-        c = raw.get("text_config")
-        if not isinstance(c, dict) or c.get("model_type") != "qwen4_exp_text":
-            raise ValueError("Explicit qwen4_exp_text configuration required")
+        c = family_text_config(raw)
         if c.get("indexer_kv_heads") != 1:
             raise ValueError("Only the qualified single-KV-head QSA indexer is supported")
         return cls(c.get("hidden_size"), c.get("indexer_n_heads"), c.get("indexer_head_dim"),

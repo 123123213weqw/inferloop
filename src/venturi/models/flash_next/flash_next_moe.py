@@ -13,7 +13,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from venturi.dtypes import torch_dtype
-from venturi.models.flash_next.flash_next import _positive
+from venturi.models.flash_next.flash_next import _positive, family_text_config
 
 
 @dataclass(frozen=True)
@@ -33,11 +33,7 @@ class MoEGeometry:
 
     @classmethod
     def from_dict(cls, raw):
-        if not isinstance(raw, dict) or raw.get("model_type") != "qwen4_exp":
-            raise ValueError("Explicit qwen4_exp configuration required")
-        c = raw.get("text_config")
-        if not isinstance(c, dict) or c.get("model_type") != "qwen4_exp_text":
-            raise ValueError("Explicit qwen4_exp_text configuration required")
+        c = family_text_config(raw)
         if c.get("hidden_act", "silu") != "silu":
             raise ValueError("Only the qualified SiLU MoE activation is supported")
         # Pinned upstream config default, not bool(c.get(...)) which turns an

@@ -84,3 +84,15 @@ def test_no_marker_no_conversion_and_wrong_precision(tmp_path):
     with pytest.raises(FileNotFoundError):bundle_manifest(path)
     with pytest.raises(FileExistsError):
         export_q4_text(inspect_checkpoint(path),path,source_identity=IDENTITY)
+
+
+def test_export_carries_the_compat_tokenizer_to_the_bundle_root(tmp_path):
+    from venturi.models.flash_next.flash_next_generation import checkpoint_tokenizer
+    cp,_,_=fixture(tmp_path/'source',execution_dtype=torch.float16)
+    assert checkpoint_tokenizer(cp.directory,required=False) is None
+    compat=cp.directory/'tokenizer-compat'/'tokenizer.json'
+    compat.parent.mkdir();compat.write_bytes(b'hf-compatible-tokenizer')
+    export_q4_text(cp,tmp_path/'bundle',source_identity=IDENTITY,workers=2)
+    path=tmp_path/'bundle'
+    assert (path/'tokenizer.json').read_bytes()==b'hf-compatible-tokenizer' and not (path/'tokenizer-compat').exists()
+    assert 'tokenizer.json' in bundle_manifest(path,verify_payloads=True)['assets']

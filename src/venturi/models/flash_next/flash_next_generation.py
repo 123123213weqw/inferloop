@@ -68,6 +68,21 @@ def resolve_flash_next_eos(checkpoint, *, override=None, ignore=False):
     return tuple(dict.fromkeys(ids)), source
 
 
+def checkpoint_tokenizer(directory, *, required=True):
+    """The checkpoint's own fast tokenizer file; no download or template source.
+
+    Qwen3.8-Flash-Next ships tokenizer.json at the root. Qwen4-35B-A3B ships
+    tiktoken assets at the root and the HF-compatible tokenizer.json under
+    tokenizer-compat/, which is the copy LocalTokenizer can read.
+    """
+    for path in (directory/'tokenizer.json', directory/'tokenizer-compat'/'tokenizer.json'):
+        if path.is_file():
+            return path
+    if required:
+        raise ValueError('Original tokenizer.json required in the checkpoint directory')
+    return None
+
+
 def _sync(device):
     if device.type == 'cuda':
         torch.cuda.current_stream(device).synchronize()
