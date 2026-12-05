@@ -12,6 +12,7 @@ models the artefact, decides between measurements, and refuses to guess.
 
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -19,14 +20,42 @@ SCHEMA = "venturi-vcomm-transport/1"
 DEFAULT_MARGIN = 0.10
 PRIMITIVES = ("reduce_add", "handoff")
 TRANSPORTS = ("spin", "dma")
-_FINGERPRINT_DEVICE_FIELDS = (
-    "name",
-    "uuid",
-    "pci_bus_id",
-    "driver_version",
-    "pcie_link_gen_max",
-    "pcie_link_width_max",
-)
+FINGERPRINT_TIERS = ("exact", "topology")
+# Fields that decide whether a measurement still applies. The topology tier drops
+# the two fields that only identify *which* card sat in *which* slot.
+# The negotiated width is part of both tiers: a card whose slot only reaches x8
+# behaves differently, and that is a property of the deployment rather than of the
+# card. The negotiated *generation* is deliberately absent because it follows
+# power state. `max` stays as the stable capability of the card and slot.
+_FINGERPRINT_DEVICE_FIELDS = {
+    "exact": (
+        "name",
+        "uuid",
+        "pci_bus_id",
+        "driver_version",
+        "pcie_link_gen_max",
+        "pcie_link_width_max",
+        "pcie_link_width_current",
+    ),
+    "topology": (
+        "name",
+        "driver_version",
+        "pcie_link_gen_max",
+        "pcie_link_width_max",
+        "pcie_link_width_current",
+    ),
+}
+# Fields compared outside the device list, per tier.
+_FINGERPRINT_FIELDS = {
+    "exact": ("topology_sha256", "library_sha256", "vcomm_abi", "ops_architecture"),
+    "topology": ("library_sha256", "vcomm_abi", "ops_architecture"),
+}
+_LINK_PATTERN = re.compile(r"^(PIX|PXB|PHB|NODE|SYS|NV\d+)$")
+_DEVICE_PATTERN = re.compile(r"^GPU(\d+)$")
+# `nvidia-smi topo -m` underlines its header when stdout is a terminal or when the
+# output is captured through a pty, so the first and last cells arrive wrapped in
+# SGR escapes.
+_ANSI_PATTERN = re.compile(r"\x1b\[[0-9;]*m")
 
 
 class ManifestError(RuntimeError):
@@ -164,6 +193,7 @@ def gather_fingerprint(*, library=None, vcomm_abi=None, ops_architecture=None):
         "driver_version",
         "pcie.link.gen.max",
         "pcie.link.width.max",
+        "pcie.link.width.current",
     )
     rows = _nvidia_smi(",".join(fields))
     devices = []
@@ -178,6 +208,7 @@ def gather_fingerprint(*, library=None, vcomm_abi=None, ops_architecture=None):
                 "driver_version": parts[4],
                 "pcie_link_gen_max": int(parts[5]),
                 "pcie_link_width_max": int(parts[6]),
+                "pcie_link_width_current": int(parts[7]),
             }
         )
     topology = subprocess.run(
@@ -198,31 +229,115 @@ def gather_fingerprint(*, library=None, vcomm_abi=None, ops_architecture=None):
     return fingerprint
 
 
-def validate_fingerprint(manifest, current):
-    """Compare a manifest's fingerprint with the machine it is being used on."""
+def validate_fingerprint(manifest, current, *, tier="exact"):
+    """Compare a manifest's fingerprint with the machine it is being used on.
+
+    The `exact` tier also requires the same cards in the same slots. The
+    `topology` tier only requires the same model, driver, link generation and
+    width and the same build, which is what a topology-keyed patch depends on.
+    """
+    if tier not in FINGERPRINT_TIERS:
+        raise ValueError(f"tier must be one of {FINGERPRINT_TIERS}")
     recorded = manifest.get("fingerprint")
     if not isinstance(recorded, dict):
         raise ManifestError("manifest has no fingerprint")
-    if recorded.get("devices") != current.get("devices"):
-        recorded_devices = recorded.get("devices") or []
-        current_devices = current.get("devices") or []
-        detail = []
-        for index in range(max(len(recorded_devices), len(current_devices))):
-            a = recorded_devices[index] if index < len(recorded_devices) else {}
-            b = current_devices[index] if index < len(current_devices) else {}
-            for field in _FINGERPRINT_DEVICE_FIELDS:
-                if a.get(field) != b.get(field):
-                    detail.append(f"device {index} {field}: {a.get(field)} != {b.get(field)}")
+    fields = _FINGERPRINT_DEVICE_FIELDS[tier]
+    recorded_devices = recorded.get("devices") or []
+    current_devices = current.get("devices") or []
+    detail = []
+    for index in range(max(len(recorded_devices), len(current_devices))):
+        a = recorded_devices[index] if index < len(recorded_devices) else {}
+        b = current_devices[index] if index < len(current_devices) else {}
+        for field in fields:
+            if a.get(field) != b.get(field):
+                detail.append(f"device {index} {field}: {a.get(field)} != {b.get(field)}")
+    if detail:
         raise FingerprintMismatch(
-            "manifest device fingerprint does not match this machine: "
-            + ("; ".join(detail) if detail else "device count differs")
+            f"manifest device fingerprint does not match this machine ({tier} tier): "
+            + "; ".join(detail)
         )
-    for field in ("topology_sha256", "library_sha256", "vcomm_abi", "ops_architecture"):
+    for field in _FINGERPRINT_FIELDS[tier]:
         if recorded.get(field) != current.get(field):
             raise FingerprintMismatch(
-                f"manifest {field} does not match this machine: "
+                f"manifest {field} does not match this machine ({tier} tier): "
                 f"{recorded.get(field)} != {current.get(field)}"
             )
+
+
+def parse_topology(text):
+    """Parse `nvidia-smi topo -m` into pair links and per-device NUMA affinity."""
+    text = _ANSI_PATTERN.sub("", text)
+    devices, links, numa = [], {}, {}
+    header_seen = False
+    for raw in text.splitlines():
+        cells = [c.strip() for c in raw.split("\t") if c.strip()]
+        if not cells:
+            continue
+        if not header_seen:
+            if "CPU Affinity" in cells:
+                header_seen = True
+                devices = [c for c in cells if _DEVICE_PATTERN.match(c)]
+                if not devices:
+                    raise ManifestError("topology header lists no GPU columns")
+            continue
+        match = _DEVICE_PATTERN.match(cells[0])
+        if not match:
+            continue
+        index = int(match.group(1))
+        matrix = cells[1 : 1 + len(devices)]
+        if len(matrix) != len(devices):
+            raise ManifestError(f"topology row for GPU{index} is truncated")
+        for column, value in enumerate(matrix):
+            other = int(_DEVICE_PATTERN.match(devices[column]).group(1))
+            if other == index:
+                continue
+            if not _LINK_PATTERN.match(value):
+                raise ManifestError(
+                    f"unsupported topology link {value!r} between GPU{index} and GPU{other}"
+                )
+            links[(index, other)] = value
+        tail = cells[1 + len(devices) :]
+        if len(tail) >= 2:
+            numa[index] = tail[1]
+    if not header_seen or not devices:
+        raise ManifestError("could not parse nvidia-smi topo -m output")
+    return {"devices": [int(d[3:]) for d in devices], "links": links, "numa": numa}
+
+
+def read_topology():
+    """Read the pair link matrix and NUMA affinity of this machine."""
+    text = subprocess.run(
+        ["nvidia-smi", "topo", "-m"], check=True, capture_output=True, text=True
+    ).stdout
+    return parse_topology(text)
+
+
+def pair_descriptors(topology, devices):
+    """One descriptor per ordered pair: link type, NUMA equality, narrowest link."""
+    # The negotiated width carries the traffic, so it is what a topology key must
+    # reflect; the capability is only an upper bound.
+    widths = {int(d["index"]): int(d["pcie_link_width_current"]) for d in devices}
+    out = []
+    for (src, dst), link in sorted(topology["links"].items()):
+        src_numa, dst_numa = topology["numa"].get(src), topology["numa"].get(dst)
+        known = src_numa not in (None, "N/A") and dst_numa not in (None, "N/A")
+        out.append(
+            {
+                "src": src,
+                "dst": dst,
+                "link": link,
+                "same_numa": bool(known and src_numa == dst_numa),
+                "pcie_width_min": min(widths[src], widths[dst]),
+            }
+        )
+    return out
+
+
+def descriptor_for(descriptors, src, dst):
+    for descriptor in descriptors:
+        if descriptor["src"] == int(src) and descriptor["dst"] == int(dst):
+            return descriptor
+    raise ManifestError(f"no topology descriptor for device pair {src}->{dst}")
 
 
 def load_manifest(path):

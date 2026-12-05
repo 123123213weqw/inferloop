@@ -22,9 +22,12 @@ from .vcomm_transport import (
     SCHEMA as TRANSPORT_SCHEMA,
     ManifestError,
     band_for,
+    descriptor_for,
     gather_fingerprint,
     load_manifest,
     lookup,
+    pair_descriptors,
+    read_topology,
     validate_fingerprint,
 )
 
@@ -134,6 +137,7 @@ class VcommArena:
     _manifest: object = None
     _patches: object = None
     _evidence: dict = field(default_factory=dict)
+    _descriptors: list = field(default_factory=list)
     _dispatch_log: list = field(default_factory=list)
 
     def __post_init__(self):
@@ -319,10 +323,14 @@ class VcommArena:
         """Resolve the transport; never benchmark, never guess, never fall back."""
         source, destination = self.devices[src_device], self.devices[dst_device]
         if self._patches is not None:
+            descriptor = descriptor_for(self._descriptors, source, destination)
             patch = resolve_patch(
                 f"vcomm.{primitive}",
                 {
                     "arch": getattr(self.backend, "architecture", None),
+                    "link": descriptor["link"],
+                    "same_numa": descriptor["same_numa"],
+                    "pcie_width_min": descriptor["pcie_width_min"],
                     "pair": f"{source}->{destination}",
                     "bytes": nbytes,
                 },
@@ -381,6 +389,7 @@ class VcommArena:
                 "slot_bytes": self.slot_bytes,
                 "library": str(self.backend.library),
             },
+            "topology": self._descriptors,
             "source": (
                 "patches" if self._patches is not None
                 else "manifest" if self._manifest is not None
@@ -443,12 +452,14 @@ def create_vcomm_arena(backend, devices, *, slots, slot_bytes, manifest=None,
     loaded_patches = None
     evidence = {}
     current = None
+    descriptors = []
     if manifest is not None or patches is not None:
         current = gather_fingerprint(
             library=backend.library,
             vcomm_abi=VCOMM_ABI,
             ops_architecture=getattr(backend, "architecture", None),
         )
+        descriptors = pair_descriptors(read_topology(), current["devices"])
     if manifest is not None:
         loaded = load_manifest(manifest)
         validate_fingerprint(loaded, current)
@@ -463,7 +474,11 @@ def create_vcomm_arena(backend, devices, *, slots, slot_bytes, manifest=None,
                 )
             if patch.evidence not in evidence:
                 evidence[patch.evidence] = load_manifest(patch.evidence)
-                validate_fingerprint(evidence[patch.evidence], current)
+            # A topology-keyed patch may travel to another slot; an ordinal patch
+            # may not. Each patch states which tier its evidence must still meet.
+            validate_fingerprint(
+                evidence[patch.evidence], current, tier=patch.fingerprint
+            )
     array = (C.c_int * len(devices))(*devices)
     handle = native.venturi_vcomm_create(len(devices), array, slots, slot_bytes)
     if not handle:
@@ -479,4 +494,5 @@ def create_vcomm_arena(backend, devices, *, slots, slot_bytes, manifest=None,
         _manifest=loaded,
         _patches=loaded_patches,
         _evidence=evidence,
+        _descriptors=descriptors,
     )

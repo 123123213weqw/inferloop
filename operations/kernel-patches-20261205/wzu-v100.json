@@ -2,6 +2,91 @@
   "schema": "venturi-kernel-patch/1",
   "patches": [
     {
+      "logical": "vcomm.handoff",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          70
+        ],
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
+        "min_bytes": 0,
+        "max_bytes": 16384
+      },
+      "fingerprint": "topology",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements"
+    },
+    {
+      "logical": "vcomm.handoff",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          70
+        ],
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
+        "min_bytes": 16385,
+        "max_bytes": 65536
+      },
+      "fingerprint": "topology",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements"
+    },
+    {
+      "logical": "vcomm.handoff",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          70
+        ],
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
+        "min_bytes": 65537,
+        "max_bytes": 262144
+      },
+      "fingerprint": "topology",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements"
+    },
+    {
+      "logical": "vcomm.handoff",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          70
+        ],
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
+        "min_bytes": 262145,
+        "max_bytes": 1048576
+      },
+      "fingerprint": "topology",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements"
+    },
+    {
+      "logical": "vcomm.handoff",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          70
+        ],
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
+        "min_bytes": 1048577,
+        "max_bytes": 4194304
+      },
+      "fingerprint": "topology",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements"
+    },
+    {
       "logical": "vcomm.reduce_add",
       "impl": "vcomm.spin",
       "when": {
@@ -12,8 +97,24 @@
         "min_bytes": 0,
         "max_bytes": 16384
       },
+      "fingerprint": "exact",
       "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
+    },
+    {
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          70
+        ],
+        "pair": "1->0",
+        "min_bytes": 0,
+        "max_bytes": 16384
+      },
+      "fingerprint": "exact",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
     },
     {
       "logical": "vcomm.reduce_add",
@@ -26,64 +127,9 @@
         "min_bytes": 16385,
         "max_bytes": 65536
       },
+      "fingerprint": "exact",
       "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "0->1",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "0->1",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "0->1",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "1->0",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
     },
     {
       "logical": "vcomm.reduce_add",
@@ -96,8 +142,24 @@
         "min_bytes": 16385,
         "max_bytes": 65536
       },
+      "fingerprint": "exact",
       "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
+    },
+    {
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.spin",
+      "when": {
+        "arch": [
+          70
+        ],
+        "pair": "0->1",
+        "min_bytes": 65537,
+        "max_bytes": 262144
+      },
+      "fingerprint": "exact",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
     },
     {
       "logical": "vcomm.reduce_add",
@@ -110,8 +172,24 @@
         "min_bytes": 65537,
         "max_bytes": 262144
       },
+      "fingerprint": "exact",
       "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
+    },
+    {
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.spin",
+      "when": {
+        "arch": [
+          70
+        ],
+        "pair": "0->1",
+        "min_bytes": 262145,
+        "max_bytes": 1048576
+      },
+      "fingerprint": "exact",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
     },
     {
       "logical": "vcomm.reduce_add",
@@ -124,8 +202,24 @@
         "min_bytes": 262145,
         "max_bytes": 1048576
       },
+      "fingerprint": "exact",
       "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
+    },
+    {
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.spin",
+      "when": {
+        "arch": [
+          70
+        ],
+        "pair": "0->1",
+        "min_bytes": 1048577,
+        "max_bytes": 4194304
+      },
+      "fingerprint": "exact",
+      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
     },
     {
       "logical": "vcomm.reduce_add",
@@ -138,148 +232,9 @@
         "min_bytes": 1048577,
         "max_bytes": 4194304
       },
+      "fingerprint": "exact",
       "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "0->1",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "0->1",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "0->1",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "0->1",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "0->1",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "1->0",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "1->0",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "1->0",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "1->0",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          70
-        ],
-        "pair": "1->0",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/wzu-v100.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
     }
   ]
 }

@@ -2,35 +2,41 @@
   "schema": "venturi-kernel-patch/1",
   "patches": [
     {
-      "logical": "vcomm.reduce_add",
+      "logical": "vcomm.handoff",
       "impl": "vcomm.spin",
       "when": {
         "arch": [
           89
         ],
-        "pair": "0->1",
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
         "min_bytes": 0,
         "max_bytes": 16384
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
+      "logical": "vcomm.handoff",
+      "impl": "vcomm.dma",
       "when": {
         "arch": [
           89
         ],
-        "pair": "0->1",
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
         "min_bytes": 16385,
         "max_bytes": 65536
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.reduce_add",
+      "logical": "vcomm.handoff",
       "impl": "vcomm.spin",
       "when": {
         "arch": [
@@ -40,554 +46,9 @@
         "min_bytes": 65537,
         "max_bytes": 262144
       },
+      "fingerprint": "exact",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->1",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->1",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->0",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->0",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->0",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->0",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->0",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->2",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->2",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->2",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->2",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->2",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->0",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->0",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->0",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->0",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->0",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->1",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->1",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->1",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->1",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.reduce_add",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->1",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->1",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->1",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->1",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->1",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->1",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 65537,
-        "max_bytes": 262144
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "0->2",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->0",
-        "min_bytes": 0,
-        "max_bytes": 16384
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->0",
-        "min_bytes": 16385,
-        "max_bytes": 65536
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
     },
     {
       "logical": "vcomm.handoff",
@@ -600,6 +61,24 @@
         "min_bytes": 65537,
         "max_bytes": 262144
       },
+      "fingerprint": "exact",
+      "evidence": "../vcomm-transport-20261205/star-4090d.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements; topology NODE/16x does not explain the measured difference between directions or pairs"
+    },
+    {
+      "logical": "vcomm.handoff",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          89
+        ],
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
+        "min_bytes": 262145,
+        "max_bytes": 1048576
+      },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
@@ -610,80 +89,98 @@
         "arch": [
           89
         ],
-        "pair": "1->0",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
+        "min_bytes": 1048577,
+        "max_bytes": 4194304
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.handoff",
+      "logical": "vcomm.reduce_add",
       "impl": "vcomm.spin",
       "when": {
         "arch": [
           89
         ],
-        "pair": "1->0",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "1->2",
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
         "min_bytes": 0,
         "max_bytes": 16384
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.spin",
       "when": {
         "arch": [
           89
         ],
-        "pair": "1->2",
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
         "min_bytes": 16385,
         "max_bytes": 65536
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.spin",
       "when": {
         "arch": [
           89
         ],
-        "pair": "1->2",
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
         "min_bytes": 65537,
         "max_bytes": 262144
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.handoff",
+      "logical": "vcomm.reduce_add",
       "impl": "vcomm.dma",
       "when": {
         "arch": [
           89
         ],
-        "pair": "1->2",
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
         "min_bytes": 262145,
         "max_bytes": 1048576
       },
+      "fingerprint": "topology",
+      "evidence": "../vcomm-transport-20261205/star-4090d.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements"
+    },
+    {
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          89
+        ],
+        "link": "NODE",
+        "same_numa": true,
+        "pcie_width_min": 16,
+        "min_bytes": 1048577,
+        "max_bytes": 4194304
+      },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
@@ -694,24 +191,13 @@
         "arch": [
           89
         ],
-        "pair": "1->2",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->0",
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
         "min_bytes": 0,
         "max_bytes": 16384
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
@@ -722,10 +208,13 @@
         "arch": [
           89
         ],
-        "pair": "2->0",
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
         "min_bytes": 16385,
         "max_bytes": 65536
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
@@ -736,38 +225,13 @@
         "arch": [
           89
         ],
-        "pair": "2->0",
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
         "min_bytes": 65537,
         "max_bytes": 262144
       },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->0",
-        "min_bytes": 262145,
-        "max_bytes": 1048576
-      },
-      "evidence": "../vcomm-transport-20261205/star-4090d.json",
-      "reason": "calibrated transport: see the evidence manifest for measurements"
-    },
-    {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.spin",
-      "when": {
-        "arch": [
-          89
-        ],
-        "pair": "2->0",
-        "min_bytes": 1048577,
-        "max_bytes": 4194304
-      },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
@@ -778,66 +242,115 @@
         "arch": [
           89
         ],
-        "pair": "2->1",
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
+        "min_bytes": 262145,
+        "max_bytes": 1048576
+      },
+      "fingerprint": "topology",
+      "evidence": "../vcomm-transport-20261205/star-4090d.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements"
+    },
+    {
+      "logical": "vcomm.handoff",
+      "impl": "vcomm.dma",
+      "when": {
+        "arch": [
+          89
+        ],
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
+        "min_bytes": 1048577,
+        "max_bytes": 4194304
+      },
+      "fingerprint": "topology",
+      "evidence": "../vcomm-transport-20261205/star-4090d.json",
+      "reason": "calibrated transport: see the evidence manifest for measurements"
+    },
+    {
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.spin",
+      "when": {
+        "arch": [
+          89
+        ],
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
         "min_bytes": 0,
         "max_bytes": 16384
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.spin",
       "when": {
         "arch": [
           89
         ],
-        "pair": "2->1",
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
         "min_bytes": 16385,
         "max_bytes": 65536
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.handoff",
-      "impl": "vcomm.dma",
+      "logical": "vcomm.reduce_add",
+      "impl": "vcomm.spin",
       "when": {
         "arch": [
           89
         ],
-        "pair": "2->1",
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
         "min_bytes": 65537,
         "max_bytes": 262144
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.handoff",
+      "logical": "vcomm.reduce_add",
       "impl": "vcomm.dma",
       "when": {
         "arch": [
           89
         ],
-        "pair": "2->1",
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
         "min_bytes": 262145,
         "max_bytes": 1048576
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     },
     {
-      "logical": "vcomm.handoff",
+      "logical": "vcomm.reduce_add",
       "impl": "vcomm.dma",
       "when": {
         "arch": [
           89
         ],
-        "pair": "2->1",
+        "link": "SYS",
+        "same_numa": false,
+        "pcie_width_min": 8,
         "min_bytes": 1048577,
         "max_bytes": 4194304
       },
+      "fingerprint": "topology",
       "evidence": "../vcomm-transport-20261205/star-4090d.json",
       "reason": "calibrated transport: see the evidence manifest for measurements"
     }

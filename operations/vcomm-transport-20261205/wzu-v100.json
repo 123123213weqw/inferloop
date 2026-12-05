@@ -1,6 +1,6 @@
 {
   "schema": "venturi-vcomm-transport/1",
-  "created": "2026-12-05T03:16:03+00:00",
+  "created": "2026-12-05T07:45:04+00:00",
   "host": "wzu-SYS-4029GP-TRT",
   "measurement": {
     "sizes_kb": [
@@ -28,7 +28,8 @@
         "pci_bus_id": "00000000:1A:00.0",
         "driver_version": "580.178.04",
         "pcie_link_gen_max": 3,
-        "pcie_link_width_max": 16
+        "pcie_link_width_max": 16,
+        "pcie_link_width_current": 16
       },
       {
         "index": 1,
@@ -37,7 +38,8 @@
         "pci_bus_id": "00000000:3D:00.0",
         "driver_version": "580.178.04",
         "pcie_link_gen_max": 3,
-        "pcie_link_width_max": 16
+        "pcie_link_width_max": 16,
+        "pcie_link_width_current": 16
       }
     ],
     "topology_sha256": "a1aeabd48065b96f6792501f8a2840e1a82834880ef22844f29f6b7afa9d2b3f",
@@ -45,6 +47,22 @@
     "vcomm_abi": 1,
     "ops_architecture": 70
   },
+  "topology": [
+    {
+      "src": 0,
+      "dst": 1,
+      "link": "NODE",
+      "same_numa": true,
+      "pcie_width_min": 16
+    },
+    {
+      "src": 1,
+      "dst": 0,
+      "link": "NODE",
+      "same_numa": true,
+      "pcie_width_min": 16
+    }
+  ],
   "entries": [
     {
       "primitive": "reduce_add",
@@ -52,8 +70,8 @@
       "dst": 1,
       "bands": [
         {
-          "spin_us": 70.751,
-          "dma_us": 4589.123,
+          "spin_us": 70.644,
+          "dma_us": 4588.775,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "spin",
@@ -63,8 +81,8 @@
           "upto_bytes": 16384
         },
         {
-          "spin_us": 78.51,
-          "dma_us": 4588.957,
+          "spin_us": 78.43,
+          "dma_us": 4542.474,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "spin",
@@ -74,8 +92,8 @@
           "upto_bytes": 65536
         },
         {
-          "spin_us": 168.098,
-          "dma_us": 4594.961,
+          "spin_us": 166.247,
+          "dma_us": 4594.905,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "spin",
@@ -85,8 +103,8 @@
           "upto_bytes": 262144
         },
         {
-          "spin_us": 488.621,
-          "dma_us": 4610.618,
+          "spin_us": 495.384,
+          "dma_us": 4609.352,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "spin",
@@ -96,8 +114,8 @@
           "upto_bytes": 1048576
         },
         {
-          "spin_us": 1486.2,
-          "dma_us": 4673.533,
+          "spin_us": 1485.302,
+          "dma_us": 4673.327,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "spin",
@@ -114,8 +132,8 @@
       "dst": 0,
       "bands": [
         {
-          "spin_us": 70.309,
-          "dma_us": 48.322,
+          "spin_us": 70.216,
+          "dma_us": 48.56,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -125,8 +143,8 @@
           "upto_bytes": 16384
         },
         {
-          "spin_us": 78.0,
-          "dma_us": 50.295,
+          "spin_us": 77.987,
+          "dma_us": 53.761,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -136,8 +154,8 @@
           "upto_bytes": 65536
         },
         {
-          "spin_us": 163.387,
-          "dma_us": 93.32,
+          "spin_us": 164.257,
+          "dma_us": 91.846,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -147,8 +165,8 @@
           "upto_bytes": 262144
         },
         {
-          "spin_us": 440.043,
-          "dma_us": 243.802,
+          "spin_us": 441.209,
+          "dma_us": 243.321,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -158,8 +176,8 @@
           "upto_bytes": 1048576
         },
         {
-          "spin_us": 1485.092,
-          "dma_us": 830.122,
+          "spin_us": 1485.524,
+          "dma_us": 827.873,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -176,8 +194,8 @@
       "dst": 1,
       "bands": [
         {
-          "spin_us": 67.358,
-          "dma_us": 38.315,
+          "spin_us": 67.333,
+          "dma_us": 34.957,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "dma",
@@ -187,8 +205,8 @@
           "upto_bytes": 16384
         },
         {
-          "spin_us": 75.151,
-          "dma_us": 38.141,
+          "spin_us": 74.956,
+          "dma_us": 39.001,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "dma",
@@ -198,8 +216,8 @@
           "upto_bytes": 65536
         },
         {
-          "spin_us": 134.79,
-          "dma_us": 51.003,
+          "spin_us": 134.85,
+          "dma_us": 49.972,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -209,8 +227,8 @@
           "upto_bytes": 262144
         },
         {
-          "spin_us": 253.84,
-          "dma_us": 112.454,
+          "spin_us": 253.798,
+          "dma_us": 111.817,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -220,8 +238,8 @@
           "upto_bytes": 1048576
         },
         {
-          "spin_us": 771.595,
-          "dma_us": 337.682,
+          "spin_us": 771.654,
+          "dma_us": 337.635,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -238,8 +256,8 @@
       "dst": 0,
       "bands": [
         {
-          "spin_us": 67.481,
-          "dma_us": 38.018,
+          "spin_us": 67.544,
+          "dma_us": 39.038,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "dma",
@@ -249,8 +267,8 @@
           "upto_bytes": 16384
         },
         {
-          "spin_us": 75.186,
-          "dma_us": 41.671,
+          "spin_us": 74.403,
+          "dma_us": 42.607,
           "dma_chunks": 1,
           "margin": 0.1,
           "transport": "dma",
@@ -260,8 +278,8 @@
           "upto_bytes": 65536
         },
         {
-          "spin_us": 135.275,
-          "dma_us": 59.307,
+          "spin_us": 135.294,
+          "dma_us": 60.006,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -271,8 +289,8 @@
           "upto_bytes": 262144
         },
         {
-          "spin_us": 247.219,
-          "dma_us": 139.283,
+          "spin_us": 251.192,
+          "dma_us": 139.293,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",
@@ -282,8 +300,8 @@
           "upto_bytes": 1048576
         },
         {
-          "spin_us": 766.375,
-          "dma_us": 432.726,
+          "spin_us": 765.923,
+          "dma_us": 431.511,
           "dma_chunks": 2,
           "margin": 0.1,
           "transport": "dma",

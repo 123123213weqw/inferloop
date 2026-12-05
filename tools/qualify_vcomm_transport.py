@@ -26,6 +26,8 @@ from venturi.ops.vcomm_transport import (
     SCHEMA,
     decide,
     gather_fingerprint,
+    pair_descriptors,
+    read_topology,
     resolve_band,
     undetermined_bands,
 )
@@ -224,6 +226,7 @@ def main():
             "tie_break": a.tie_break,
         },
         "fingerprint": fingerprint,
+        "topology": pair_descriptors(read_topology(), fingerprint["devices"]),
         "entries": entries,
     }
     Path(a.output).parent.mkdir(parents=True, exist_ok=True)
