@@ -176,6 +176,14 @@ __global__ void reduce_add(const float* __restrict__ local, const float* __restr
     }
 }
 
+// Every export selects devices explicitly; the caller's current device is
+// restored on the way out so a vcomm call has no side effect on the caller.
+struct DeviceRestore {
+    int previous;
+    DeviceRestore() { check(cudaGetDevice(&previous)); }
+    ~DeviceRestore() { cudaSetDevice(previous); }
+};
+
 inline Arena* arena(void* handle) {
     if (!handle) throw std::invalid_argument("null vcomm handle");
     return static_cast<Arena*>(handle);
@@ -202,6 +210,14 @@ inline dim3 grid_for(std::uint64_t count) {
 // keeps going. One process owns both devices, so a cudaEvent recorded on the
 // producer stream is waited on directly by the consumer stream across devices;
 // no spin, no fence and no host round trip is involved.
+//
+// Measured caveat, and the reason the transport is calibrated instead of assumed:
+// a consumer *kernel* that sits behind a cross-device event wait takes a ~2.3 ms
+// driver path on one direction of a tested PCIe pair, while a copy-engine
+// operation behind the same wait costs ~32 us. Moving the kernel to a stream that
+// waits a device-local event only halves it. So a pure handoff is cheap here,
+// while a two-rank reduce that needs a consumer kernel is not; the spin path,
+// which never waits on a foreign event, avoids the whole issue.
 template <class Out>
 __global__ void add_chunk(const float* __restrict__ a, const float* __restrict__ b,
                           Out* __restrict__ out, std::uint64_t count) {
@@ -226,6 +242,7 @@ VENTURI_EXPORT int venturi_vcomm_abi() { return 1; }
 VENTURI_EXPORT void* venturi_vcomm_create(int count, const int* devices, int slots,
                                          std::uint64_t slot_bytes) {
     try {
+        vcm::DeviceRestore restore;
         if (count < 2 || count > 16 || !devices || slots < 1 || slots > 64 ||
             slot_bytes == 0 || slot_bytes % 16 || slot_bytes > (1ull << 31))
             throw std::invalid_argument("invalid vcomm arena geometry");
@@ -279,6 +296,7 @@ VENTURI_EXPORT void* venturi_vcomm_create(int count, const int* devices, int slo
 
 VENTURI_EXPORT int venturi_vcomm_destroy(void* handle) {
     try {
+        vcm::DeviceRestore restore;
         auto* a = vcm::arena(handle);
         for (std::size_t d = 0; d < a->device_ctl.size(); ++d) {
             check(cudaSetDevice(a->devices[d]));
@@ -301,6 +319,7 @@ VENTURI_EXPORT int venturi_vcomm_destroy(void* handle) {
 
 VENTURI_EXPORT int venturi_vcomm_reset(void* handle) {
     try {
+        vcm::DeviceRestore restore;
         auto* a = vcm::arena(handle);
         for (int i = 0; i < vcm::kControlWords; ++i) a->ctl[i] = 0u;
         for (std::size_t d = 0; d < a->device_ctl.size(); ++d) {
@@ -334,6 +353,7 @@ VENTURI_EXPORT int venturi_vcomm_publish(void* handle, int device, int slot, con
                                          std::uint64_t bytes, unsigned int tag,
                                          unsigned long long budget, void* raw_stream) {
     try {
+        vcm::DeviceRestore restore;
         auto* a = vcm::arena(handle);
         vcm::validate_slot(a, device, slot, bytes);
         if (!src || tag == 0 || bytes % 16 || reinterpret_cast<std::uintptr_t>(src) % 16)
@@ -360,6 +380,7 @@ VENTURI_EXPORT int venturi_vcomm_consume(void* handle, int device, int slot, voi
                                          std::uint64_t bytes, unsigned int tag,
                                          unsigned long long budget, void* raw_stream) {
     try {
+        vcm::DeviceRestore restore;
         auto* a = vcm::arena(handle);
         vcm::validate_slot(a, device, slot, bytes);
         if (!dst || tag == 0 || bytes % 16 || reinterpret_cast<std::uintptr_t>(dst) % 16)
@@ -386,6 +407,7 @@ VENTURI_EXPORT int venturi_vcomm_reduce_add(void* handle, int device, int slot, 
                                             unsigned int tag, unsigned long long budget,
                                             void* raw_stream) {
     try {
+        vcm::DeviceRestore restore;
         auto* a = vcm::arena(handle);
         vcm::validate_slot(a, device, slot, count * sizeof(float));
         if (!local || !out || tag == 0 || count == 0 || count % 4 ||
@@ -422,6 +444,7 @@ VENTURI_EXPORT int venturi_vcomm_handoff_dma(void* handle, int src_device, int d
                                              std::uint64_t bytes, int chunks, void* src_stream,
                                              void* dst_stream) {
     try {
+        vcm::DeviceRestore restore;
         auto* a = vcm::arena(handle);
         vcm::validate_slot(a, src_device, slot, bytes);
         vcm::validate_slot(a, dst_device, slot, bytes);
@@ -468,6 +491,7 @@ VENTURI_EXPORT int venturi_vcomm_reduce_add_dma(void* handle, int src_device, in
                                                 std::uint64_t count, int dtype, int chunks,
                                                 void* src_stream, void* dst_stream) {
     try {
+        vcm::DeviceRestore restore;
         auto* a = vcm::arena(handle);
         const std::uint64_t bytes = count * sizeof(float);
         vcm::validate_slot(a, src_device, slot, bytes);

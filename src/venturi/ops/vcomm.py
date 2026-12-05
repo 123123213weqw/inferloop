@@ -15,6 +15,14 @@ from dataclasses import dataclass, field
 
 import torch
 
+from .vcomm_transport import (
+    ManifestError,
+    gather_fingerprint,
+    load_manifest,
+    lookup,
+    validate_fingerprint,
+)
+
 VCOMM_ABI = 1
 _STATUS_TIMEOUT = 1
 
@@ -115,13 +123,16 @@ class VcommArena:
     _native: object
     _tags: list = field(default_factory=list)
     _streams: dict = field(default_factory=dict)
+    _manifest: object = None
 
     def __post_init__(self):
         self._tags = [0] * self.slots
-        # Streams are resolved once. A caller that needs a different stream passes
-        # it explicitly; the arena never guesses.
+        # vcomm owns one dedicated stream per device. The legacy default stream is
+        # never used: a cross-device wait on it was measured at milliseconds on a
+        # PCIe pair where the same wait on a dedicated stream costs microseconds.
+        # A caller that needs a different stream passes it explicitly.
         self._streams = {
-            index: torch.cuda.current_stream(torch.device("cuda", device)).cuda_stream
+            index: torch.cuda.Stream(device=torch.device("cuda", device)).cuda_stream
             for index, device in enumerate(self.devices)
         }
 
@@ -293,13 +304,54 @@ class VcommArena:
             )
         )
 
+    def dispatch(self, primitive, src_device, dst_device, nbytes):
+        """Look the measured transport up; never benchmark, never guess."""
+        if self._manifest is None:
+            raise ManifestError(
+                "no transport manifest: create the arena with manifest=... or call "
+                "an explicit transport method"
+            )
+        return lookup(
+            self._manifest,
+            primitive,
+            self.devices[src_device],
+            self.devices[dst_device],
+            nbytes,
+        )
+
+    def reduce_add_auto(self, src_device, dst_device, slot, remote, local, out, *, budget=0):
+        """Two-rank FP32 partial reduce over the calibrated transport."""
+        transport, chunks = self.dispatch(
+            "reduce_add", src_device, dst_device, remote.numel() * 4
+        )
+        if transport == "dma":
+            return self.reduce_add_dma(
+                src_device, dst_device, slot, remote, local, out, chunks=chunks
+            )
+        tag = self.next_tag(slot)
+        self.publish(src_device, slot, remote, tag=tag, budget=budget)
+        return self.reduce_add(dst_device, slot, local, out, tag=tag, budget=budget)
+
+    def handoff_auto(self, src_device, dst_device, slot, src, dst, *, budget=0):
+        """Device-to-device payload copy over the calibrated transport."""
+        transport, chunks = self.dispatch(
+            "handoff", src_device, dst_device, src.numel() * src.element_size()
+        )
+        if transport == "dma":
+            return self.handoff_dma(
+                src_device, dst_device, slot, src, dst, chunks=chunks
+            )
+        tag = self.next_tag(slot)
+        self.publish(src_device, slot, src, tag=tag, budget=budget)
+        return self.consume(dst_device, slot, dst, tag=tag, budget=budget)
+
     def close(self):
         if self.handle:
             self.backend._check(self._native.venturi_vcomm_destroy(self.handle))
             self.handle = 0
 
 
-def create_vcomm_arena(backend, devices, *, slots, slot_bytes):
+def create_vcomm_arena(backend, devices, *, slots, slot_bytes, manifest=None):
     """Explicit arena construction; never inferred from a model or plan."""
     devices = tuple(int(d) for d in devices)
     if len(devices) < 2 or len(set(devices)) != len(devices):
@@ -311,9 +363,20 @@ def create_vcomm_arena(backend, devices, *, slots, slot_bytes):
     if torch.cuda.device_count() <= max(devices):
         raise ValueError("vcomm device is not visible")
     native = _bind(backend)
+    loaded = None
+    if manifest is not None:
+        loaded = load_manifest(manifest)
+        validate_fingerprint(
+            loaded,
+            gather_fingerprint(
+                library=backend.library,
+                vcomm_abi=VCOMM_ABI,
+                ops_architecture=getattr(backend, "architecture", None),
+            ),
+        )
     array = (C.c_int * len(devices))(*devices)
     handle = native.venturi_vcomm_create(len(devices), array, slots, slot_bytes)
     if not handle:
         detail = native.venturi_blocks_error().decode("utf-8", "replace")
         raise RuntimeError(f"vcomm arena creation failed: {detail}")
-    return VcommArena(handle, devices, slots, slot_bytes, backend, native)
+    return VcommArena(handle, devices, slots, slot_bytes, backend, native, _manifest=loaded)

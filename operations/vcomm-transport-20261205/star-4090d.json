@@ -1,0 +1,803 @@
+{
+  "schema": "venturi-vcomm-transport/1",
+  "created": "2026-12-05T03:15:42+00:00",
+  "host": "star-Super-Server",
+  "measurement": {
+    "sizes_kb": [
+      16,
+      64,
+      256,
+      1024,
+      4096
+    ],
+    "chunks": [
+      1,
+      2
+    ],
+    "iterations": 50,
+    "repeats": 3,
+    "margin": 0.1,
+    "tie_break": "spin"
+  },
+  "fingerprint": {
+    "devices": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4090 D",
+        "uuid": "GPU-ecbec432-9ba0-01b3-92de-2cd812cb6ee5",
+        "pci_bus_id": "00000000:17:00.0",
+        "driver_version": "580.196.07",
+        "pcie_link_gen_max": 4,
+        "pcie_link_width_max": 16
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 4090 D",
+        "uuid": "GPU-51ac9d63-ecad-2d92-8394-d1960cc4496c",
+        "pci_bus_id": "00000000:4B:00.0",
+        "driver_version": "580.196.07",
+        "pcie_link_gen_max": 4,
+        "pcie_link_width_max": 16
+      },
+      {
+        "index": 2,
+        "name": "NVIDIA GeForce RTX 4090 D",
+        "uuid": "GPU-9e023bca-ff79-833d-193c-9909f99e2ff5",
+        "pci_bus_id": "00000000:CA:00.0",
+        "driver_version": "580.196.07",
+        "pcie_link_gen_max": 4,
+        "pcie_link_width_max": 16
+      }
+    ],
+    "topology_sha256": "b9e31826fef3e3b28767449b555d226eb4aa0ee9ccbea23b2080f59707bc8bb5",
+    "library_sha256": "6812faf6a57b7831f01513e8c993e29016b58cbf8614b27224ca2b54a6236191",
+    "vcomm_abi": 1,
+    "ops_architecture": 89
+  },
+  "entries": [
+    {
+      "primitive": "reduce_add",
+      "src": 0,
+      "dst": 1,
+      "bands": [
+        {
+          "spin_us": 32.682,
+          "dma_us": 35.684,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 31.491,
+          "dma_us": 35.587,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 35.116,
+          "dma_us": 44.508,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 106.717,
+          "dma_us": 85.991,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 2165.589,
+          "dma_us": 2659.863,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "reduce_add",
+      "src": 0,
+      "dst": 2,
+      "bands": [
+        {
+          "spin_us": 31.948,
+          "dma_us": 35.256,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 31.843,
+          "dma_us": 36.067,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 44.807,
+          "dma_us": 54.64,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 143.608,
+          "dma_us": 122.346,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 2200.522,
+          "dma_us": 2903.148,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "reduce_add",
+      "src": 1,
+      "dst": 0,
+      "bands": [
+        {
+          "spin_us": 23.819,
+          "dma_us": 27.45,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 24.315,
+          "dma_us": 30.412,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 34.723,
+          "dma_us": 43.718,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 105.303,
+          "dma_us": 89.657,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 1916.568,
+          "dma_us": 2691.316,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "reduce_add",
+      "src": 1,
+      "dst": 2,
+      "bands": [
+        {
+          "spin_us": 23.86,
+          "dma_us": 27.942,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 23.518,
+          "dma_us": 31.067,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 44.396,
+          "dma_us": 50.812,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 143.594,
+          "dma_us": 121.056,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 1959.103,
+          "dma_us": 2878.981,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "reduce_add",
+      "src": 2,
+      "dst": 0,
+      "bands": [
+        {
+          "spin_us": 29.286,
+          "dma_us": 35.15,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 53.745,
+          "dma_us": 94.319,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 99.081,
+          "dma_us": 169.035,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 269.492,
+          "dma_us": 777.797,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 6344.323,
+          "dma_us": 5658.513,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "reduce_add",
+      "src": 2,
+      "dst": 1,
+      "bands": [
+        {
+          "spin_us": 26.441,
+          "dma_us": 24.534,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 45.635,
+          "dma_us": 47.001,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 80.149,
+          "dma_us": 102.759,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 307.842,
+          "dma_us": 588.246,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 6042.443,
+          "dma_us": 6015.775,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "handoff",
+      "src": 0,
+      "dst": 1,
+      "bands": [
+        {
+          "spin_us": 17.096,
+          "dma_us": 13.419,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 16.36,
+          "dma_us": 13.904,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 23.324,
+          "dma_us": 20.561,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 53.636,
+          "dma_us": 33.056,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 386.263,
+          "dma_us": 361.736,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "handoff",
+      "src": 0,
+      "dst": 2,
+      "bands": [
+        {
+          "spin_us": 16.872,
+          "dma_us": 14.298,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 16.344,
+          "dma_us": 14.294,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 27.697,
+          "dma_us": 22.453,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 74.539,
+          "dma_us": 48.169,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 418.323,
+          "dma_us": 390.085,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "handoff",
+      "src": 1,
+      "dst": 0,
+      "bands": [
+        {
+          "spin_us": 15.852,
+          "dma_us": 13.798,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 16.278,
+          "dma_us": 13.669,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 23.207,
+          "dma_us": 20.441,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 53.247,
+          "dma_us": 33.987,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 376.434,
+          "dma_us": 383.84,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "handoff",
+      "src": 1,
+      "dst": 2,
+      "bands": [
+        {
+          "spin_us": 16.34,
+          "dma_us": 14.104,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 17.005,
+          "dma_us": 14.156,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 27.76,
+          "dma_us": 22.798,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 74.029,
+          "dma_us": 48.132,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 411.657,
+          "dma_us": 378.786,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "handoff",
+      "src": 2,
+      "dst": 0,
+      "bands": [
+        {
+          "spin_us": 19.932,
+          "dma_us": 14.657,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 31.714,
+          "dma_us": 21.155,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 53.226,
+          "dma_us": 45.136,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 109.496,
+          "dma_us": 132.782,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 1363.392,
+          "dma_us": 1362.983,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "spin",
+          "chunks": null,
+          "undetermined": false,
+          "resolved": "tie-break:spin",
+          "upto_bytes": 4194304
+        }
+      ]
+    },
+    {
+      "primitive": "handoff",
+      "src": 2,
+      "dst": 1,
+      "bands": [
+        {
+          "spin_us": 22.71,
+          "dma_us": 20.003,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 16384
+        },
+        {
+          "spin_us": 32.102,
+          "dma_us": 23.745,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 65536
+        },
+        {
+          "spin_us": 65.259,
+          "dma_us": 57.04,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 262144
+        },
+        {
+          "spin_us": 165.889,
+          "dma_us": 139.693,
+          "dma_chunks": 1,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 1,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 1048576
+        },
+        {
+          "spin_us": 1724.192,
+          "dma_us": 1452.518,
+          "dma_chunks": 2,
+          "margin": 0.1,
+          "transport": "dma",
+          "chunks": 2,
+          "undetermined": false,
+          "resolved": "measured",
+          "upto_bytes": 4194304
+        }
+      ]
+    }
+  ]
+}
