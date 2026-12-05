@@ -37,6 +37,20 @@ def column_sum(backend, local, remote, out):
         )
 
 
+def reference_sum(backend, local, remote, out):
+    """Two-rank FP32 partial sum in the existing semantics.
+
+    `venturi_q8_column_sum` is an explicit SM70 operator, so on another
+    architecture the reference is the elementwise FP32 add followed by one cast,
+    which is the same arithmetic the operator performs.
+    """
+    if backend.architecture == 70:
+        column_sum(backend, local, remote, out)
+        return "native-column-sum"
+    out.copy_((local + remote).to(out.dtype))
+    return "torch-elementwise"
+
+
 def bitwise_equal(a, b):
     if a.dtype != b.dtype or a.shape != b.shape:
         return False
@@ -54,7 +68,7 @@ def host_staged_round(backend, local, remote, out, staging):
     torch.cuda.synchronize(remote.device)
     remote_on_primary = staging.to(local.device, non_blocking=True)
     torch.cuda.synchronize(local.device)
-    column_sum(backend, local, remote_on_primary, out)
+    reference_sum(backend, local, remote_on_primary, out)
 
 
 def main():
@@ -102,7 +116,7 @@ def main():
     remote_on_primary = remote.cpu().to(primary)
 
     reference = torch.empty(count, dtype=torch.float16, device=primary)
-    column_sum(backend, local, remote_on_primary, reference)
+    reference_kind = reference_sum(backend, local, remote_on_primary, reference)
     torch.cuda.synchronize(primary)
 
     torch_reference = (local + remote_on_primary).to(torch.float16)
@@ -115,7 +129,8 @@ def main():
     report["bit_exact"] = {
         "count": count,
         "status": arena.status(0),
-        "matches_column_sum": bitwise_equal(vcomm_out, reference),
+        "reference": reference_kind,
+        "matches_reference": bitwise_equal(vcomm_out, reference),
         "matches_torch_reference": bitwise_equal(vcomm_out, torch_reference),
     }
 
