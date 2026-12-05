@@ -7,6 +7,7 @@ import pytest
 import torch
 
 from venturi.ops import create_backend, create_vcomm_arena
+from venturi.ops.kernel_patch import PatchError
 from venturi.ops.vcomm_transport import (
     FingerprintMismatch,
     gather_fingerprint,
@@ -46,6 +47,14 @@ def manifest_path():
     path = os.environ.get("VENTURI_VCOMM_TRANSPORT")
     if not path:
         pytest.skip("set VENTURI_VCOMM_TRANSPORT to a manifest for this machine")
+    return path
+
+
+@pytest.fixture(scope="module")
+def patches_path():
+    path = os.environ.get("VENTURI_VCOMM_PATCHES")
+    if not path:
+        pytest.skip("set VENTURI_VCOMM_PATCHES to a patch file for this machine")
     return path
 
 
@@ -210,3 +219,78 @@ def test_repo_manifests_fail_closed_on_foreign_hardware(backend):
         )
         arena.close()
     assert matched <= 1, "more than one checked-in manifest claims this machine"
+
+
+def test_patches_drive_auto_dispatch(backend, patches_path, tmp_path):
+    arena = create_vcomm_arena(
+        backend, (0, 1), slots=4, slot_bytes=4 * 1024 * 1024, patches=patches_path
+    )
+    try:
+        for kb in (16, 64, 256, 1024):
+            n = kb * 1024 // 4
+            local, remote, expected = partials(n, 600 + kb)
+            out = torch.empty(n, dtype=torch.float16, device="cuda:0")
+            arena.reduce_add_auto(1, 0, 2, remote, local, out)
+            torch.cuda.synchronize("cuda:1")
+            torch.cuda.synchronize("cuda:0")
+            assert bitwise_equal(out, expected)
+
+            generator = torch.Generator().manual_seed(700 + kb)
+            payload = torch.randn(n, generator=generator, dtype=torch.float16).to("cuda:1")
+            received = torch.empty(n, dtype=torch.float16, device="cuda:0")
+            arena.handoff_auto(1, 0, 3, payload, received)
+            torch.cuda.synchronize("cuda:1")
+            torch.cuda.synchronize("cuda:0")
+            assert bitwise_equal(received, payload.cpu().to("cuda:0"))
+
+        plan_path = tmp_path / "plan.json"
+        document = arena.write_plan(plan_path)
+        assert document["source"] == "patches"
+        assert document["dispatch_log"], "the plan recorded no dispatch"
+        for record in document["dispatch_log"]:
+            assert record["transport"] in ("spin", "dma")
+            assert record["evidence"], "a patch-driven dispatch must name its evidence"
+            assert record["reason"]
+    finally:
+        arena.close()
+
+
+def test_patches_and_manifest_are_mutually_exclusive(backend, manifest_path, patches_path):
+    with pytest.raises(ValueError):
+        create_vcomm_arena(
+            backend,
+            (0, 1),
+            slots=4,
+            slot_bytes=4 * 1024 * 1024,
+            manifest=manifest_path,
+            patches=patches_path,
+        )
+
+
+def test_patch_evidence_from_another_machine_is_rejected(backend):
+    candidates = sorted(REPO_MANIFESTS.glob("*.json"))
+    assert len(candidates) >= 2, "expected manifests for more than one machine"
+    current = gather_fingerprint(
+        library=backend.library, vcomm_abi=1, ops_architecture=backend.architecture
+    )
+    rejected = 0
+    for manifest in candidates:
+        document = load_manifest(manifest)
+        try:
+            validate_fingerprint(document, current)
+        except FingerprintMismatch:
+            rejected += 1
+            patch_file = (
+                REPO_MANIFESTS.parent / "kernel-patches-20261205" / manifest.name
+            )
+            if not patch_file.is_file():
+                continue
+            with pytest.raises((PatchError, FingerprintMismatch)):
+                create_vcomm_arena(
+                    backend,
+                    (0, 1),
+                    slots=4,
+                    slot_bytes=4 * 1024 * 1024,
+                    patches=str(patch_file),
+                )
+    assert rejected >= 1, "no foreign manifest was available to test rejection"

@@ -108,8 +108,8 @@ def band_key(primitive, src, dst):
     return f"{primitive}:{int(src)}->{int(dst)}"
 
 
-def lookup(manifest, primitive, src, dst, nbytes):
-    """Return (transport, chunks) for one request, or fail closed."""
+def band_for(manifest, primitive, src, dst, nbytes):
+    """Return the band that covers this request, without deciding a transport."""
     if primitive not in PRIMITIVES:
         raise ValueError(f"primitive must be one of {PRIMITIVES}")
     entries = [
@@ -126,16 +126,22 @@ def lookup(manifest, primitive, src, dst, nbytes):
     bands = sorted(entries[0]["bands"], key=lambda b: b["upto_bytes"])
     for band in bands:
         if nbytes <= band["upto_bytes"]:
-            if band.get("undetermined") or band.get("transport") is None:
-                raise Undetermined(
-                    f"{primitive} {src}->{dst} at {nbytes} bytes is undetermined; "
-                    "resolve the band explicitly in the manifest"
-                )
-            return band["transport"], band.get("chunks")
+            return band
     raise OutOfRange(
         f"{primitive} {src}->{dst} at {nbytes} bytes exceeds the largest calibrated "
         f"band ({bands[-1]['upto_bytes']} bytes)"
     )
+
+
+def lookup(manifest, primitive, src, dst, nbytes):
+    """Return (transport, chunks) for one request, or fail closed."""
+    band = band_for(manifest, primitive, src, dst, nbytes)
+    if band.get("undetermined") or band.get("transport") is None:
+        raise Undetermined(
+            f"{primitive} {src}->{dst} at {nbytes} bytes is undetermined; "
+            "resolve the band explicitly in the manifest"
+        )
+    return band["transport"], band.get("chunks")
 
 
 def _nvidia_smi(query):

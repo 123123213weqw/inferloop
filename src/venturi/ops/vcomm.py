@@ -11,17 +11,25 @@ carries its own ABI number and fails closed when the library predates it.
 """
 
 import ctypes as C
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import torch
 
+from .kernel_patch import PatchError, describe, load_patches, resolve as resolve_patch
 from .vcomm_transport import (
+    SCHEMA as TRANSPORT_SCHEMA,
     ManifestError,
+    band_for,
     gather_fingerprint,
     load_manifest,
     lookup,
     validate_fingerprint,
 )
+
+PLAN_SCHEMA = "venturi-vcomm-plan/1"
+_DISPATCH_LOG_LIMIT = 4096
 
 VCOMM_ABI = 1
 _STATUS_TIMEOUT = 1
@@ -124,6 +132,9 @@ class VcommArena:
     _tags: list = field(default_factory=list)
     _streams: dict = field(default_factory=dict)
     _manifest: object = None
+    _patches: object = None
+    _evidence: dict = field(default_factory=dict)
+    _dispatch_log: list = field(default_factory=list)
 
     def __post_init__(self):
         self._tags = [0] * self.slots
@@ -305,19 +316,81 @@ class VcommArena:
         )
 
     def dispatch(self, primitive, src_device, dst_device, nbytes):
-        """Look the measured transport up; never benchmark, never guess."""
+        """Resolve the transport; never benchmark, never guess, never fall back."""
+        source, destination = self.devices[src_device], self.devices[dst_device]
+        if self._patches is not None:
+            patch = resolve_patch(
+                f"vcomm.{primitive}",
+                {
+                    "arch": getattr(self.backend, "architecture", None),
+                    "pair": f"{source}->{destination}",
+                    "bytes": nbytes,
+                },
+                self._patches,
+            )
+            transport = patch.impl.split(".", 1)[1]
+            chunks = None
+            if transport == "dma":
+                # The measured chunk count comes from the patch's own evidence, so a
+                # patch can select a transport but never invent its parameters.
+                band = band_for(
+                    self._evidence[patch.evidence], primitive, source, destination, nbytes
+                )
+                chunks = band.get("dma_chunks")
+                if not chunks:
+                    raise PatchError(
+                        f"{patch.logical}: evidence has no measured dma chunk count "
+                        f"for {source}->{destination} at {nbytes} bytes"
+                    )
+            self._record(primitive, source, destination, nbytes, transport, chunks, patch)
+            return transport, chunks
         if self._manifest is None:
             raise ManifestError(
-                "no transport manifest: create the arena with manifest=... or call "
-                "an explicit transport method"
+                "no transport manifest and no kernel patches: create the arena with "
+                "manifest=... or patches=..., or call an explicit transport method"
             )
-        return lookup(
-            self._manifest,
-            primitive,
-            self.devices[src_device],
-            self.devices[dst_device],
-            nbytes,
+        transport, chunks = lookup(
+            self._manifest, primitive, source, destination, nbytes
         )
+        self._record(primitive, source, destination, nbytes, transport, chunks, None)
+        return transport, chunks
+
+    def _record(self, primitive, source, destination, nbytes, transport, chunks, patch):
+        if len(self._dispatch_log) >= _DISPATCH_LOG_LIMIT:
+            return
+        self._dispatch_log.append(
+            {
+                "logical": f"vcomm.{primitive}",
+                "pair": f"{source}->{destination}",
+                "bytes": nbytes,
+                "transport": transport,
+                "chunks": chunks,
+                "evidence": None if patch is None else Path(patch.evidence).name,
+                "reason": None if patch is None else patch.reason,
+            }
+        )
+
+    def write_plan(self, path):
+        """Write the provenance of this arena: context, patches and every dispatch."""
+        document = {
+            "schema": PLAN_SCHEMA,
+            "context": {
+                "ops_architecture": getattr(self.backend, "architecture", None),
+                "devices": list(self.devices),
+                "slots": self.slots,
+                "slot_bytes": self.slot_bytes,
+                "library": str(self.backend.library),
+            },
+            "source": (
+                "patches" if self._patches is not None
+                else "manifest" if self._manifest is not None
+                else "explicit"
+            ),
+            "patches": [] if self._patches is None else describe(self._patches).split("\n"),
+            "dispatch_log": self._dispatch_log,
+        }
+        Path(path).write_text(json.dumps(document, indent=2) + "\n")
+        return document
 
     def reduce_add_auto(self, src_device, dst_device, slot, remote, local, out, *, budget=0):
         """Two-rank FP32 partial reduce over the calibrated transport."""
@@ -351,7 +424,8 @@ class VcommArena:
             self.handle = 0
 
 
-def create_vcomm_arena(backend, devices, *, slots, slot_bytes, manifest=None):
+def create_vcomm_arena(backend, devices, *, slots, slot_bytes, manifest=None,
+                       patches=None):
     """Explicit arena construction; never inferred from a model or plan."""
     devices = tuple(int(d) for d in devices)
     if len(devices) < 2 or len(set(devices)) != len(devices):
@@ -362,21 +436,47 @@ def create_vcomm_arena(backend, devices, *, slots, slot_bytes, manifest=None):
         raise ValueError("vcomm slot bytes must be a positive multiple of 16")
     if torch.cuda.device_count() <= max(devices):
         raise ValueError("vcomm device is not visible")
+    if manifest is not None and patches is not None:
+        raise ValueError("pass either a transport manifest or kernel patches, not both")
     native = _bind(backend)
     loaded = None
+    loaded_patches = None
+    evidence = {}
+    current = None
+    if manifest is not None or patches is not None:
+        current = gather_fingerprint(
+            library=backend.library,
+            vcomm_abi=VCOMM_ABI,
+            ops_architecture=getattr(backend, "architecture", None),
+        )
     if manifest is not None:
         loaded = load_manifest(manifest)
-        validate_fingerprint(
-            loaded,
-            gather_fingerprint(
-                library=backend.library,
-                vcomm_abi=VCOMM_ABI,
-                ops_architecture=getattr(backend, "architecture", None),
-            ),
-        )
+        validate_fingerprint(loaded, current)
+    if patches is not None:
+        loaded_patches = load_patches(patches)
+        for patch in loaded_patches:
+            document = json.loads(Path(patch.evidence).read_text())
+            if document.get("schema") != TRANSPORT_SCHEMA:
+                raise PatchError(
+                    f"{patch.logical}: evidence {Path(patch.evidence).name} is not a "
+                    f"{TRANSPORT_SCHEMA} artefact, so it cannot be validated"
+                )
+            if patch.evidence not in evidence:
+                evidence[patch.evidence] = load_manifest(patch.evidence)
+                validate_fingerprint(evidence[patch.evidence], current)
     array = (C.c_int * len(devices))(*devices)
     handle = native.venturi_vcomm_create(len(devices), array, slots, slot_bytes)
     if not handle:
         detail = native.venturi_blocks_error().decode("utf-8", "replace")
         raise RuntimeError(f"vcomm arena creation failed: {detail}")
-    return VcommArena(handle, devices, slots, slot_bytes, backend, native, _manifest=loaded)
+    return VcommArena(
+        handle,
+        devices,
+        slots,
+        slot_bytes,
+        backend,
+        native,
+        _manifest=loaded,
+        _patches=loaded_patches,
+        _evidence=evidence,
+    )
